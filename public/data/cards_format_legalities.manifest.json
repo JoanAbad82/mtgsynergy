@@ -2,13 +2,14 @@
   "schema_version": "cards-format-legalities-v1",
   "source": "scryfall",
   "source_type": "oracle_cards",
-  "source_updated_at": "2026-11-09T10:02:02.832+00:00",
-  "bulk_download_uri": "https://data.scryfall.io/oracle-cards/oracle-cards-20261109100202.jsonl.gz",
-  "source_sha256_compressed": "4f8e9e2ba539800e40b6a82409835f41a7a3b0434f6e0d33afe0105dee57856f",
+  "source_updated_at": "2026-11-28T22:01:56.962+00:00",
+  "bulk_download_uri": "https://data.scryfall.io/oracle-cards/oracle-cards-20261128220156.jsonl.gz",
+  "source_sha256_compressed": "b1b3075ac18ef7bd9dbb404117fdd25ce1bb4e5ab5cd37f231087a4f5a403504",
+  "identity_sha256": "607848b6f9ce6795a8523a658ff972f183cb9bade8e5ce732d15a51a3696c957",
   "canonical_cards_index_schema": "cardrecordmin-v1",
-  "canonical_cards_index_records": 36267,
-  "read_oracle_records": 39288,
-  "matched_names": 36046,
+  "canonical_cards_index_records": 38191,
+  "read_oracle_records": 39412,
+  "matched_names": 38191,
   "formats": [
     "standard",
     "pioneer",
@@ -18,5 +19,5 @@
     "pauper",
     "commander"
   ],
-  "sha256_gz": "f25ec76134fe8cb0620c04312f3ee3854e7ecafdd10578fcedc3b81371286c37"
+  "sha256_gz": "6a7d7c37bca83a1b837f90ec2379f25138c2f494ce3c43d90b6b9698bffda315"
 }

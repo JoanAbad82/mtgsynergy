@@ -15,6 +15,25 @@ if (doc.schema_version !== "cards-mana-signals-v1" ||
     manifest.sha256_source_compressed !== legality.source_sha256_compressed) {
   throw Error("Mana signals and format legality snapshots are inconsistent");
 }
+// New coordinated snapshots must agree across all three manifests and exact keys.
+const oracleManifest = JSON.parse(readFileSync(prefix + "cards_index.manifest.json", "utf8"));
+if ([oracleManifest, legality, manifest].some(m => m.identity_sha256 !== undefined)) {
+  const identity = oracleManifest.identity_sha256;
+  if (!/^[a-f0-9]{64}$/.test(identity ?? "") ||
+      identity !== legality.identity_sha256 || identity !== manifest.identity_sha256 ||
+      oracleManifest.source_sha256_compressed !== manifest.sha256_source_compressed ||
+      oracleManifest.bulk_updated_at !== manifest.source_updated_at) {
+    throw Error("Three-index identity/source mismatch");
+  }
+  const oracle = JSON.parse(gunzipSync(readFileSync(prefix + "cards_index.json.gz")).toString("utf8"));
+  const legal = JSON.parse(gunzipSync(readFileSync(prefix + "cards_format_legalities.json.gz")).toString("utf8"));
+  const keys = Object.keys(oracle.by_name_norm);
+  for (const target of [legal.by_name_norm, doc.by_name_norm]) {
+    if (Object.keys(target).length !== keys.length || keys.some(key => !Object.hasOwn(target,key))) {
+      throw Error("Three-index canonical key mismatch");
+    }
+  }
+}
 const rows = Object.keys(doc.by_name_norm);
 if (rows.length < 35000 || rows.length !== manifest.records) throw Error("Unexpected mana coverage");
 const check = [

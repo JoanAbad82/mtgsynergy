@@ -1,0 +1,10 @@
+{
+  "baseline_commit": "9aba91b7a33ac1707445c5f783c29356a4883bb1",
+  "purpose": "Test-only reproduction of historical published-deck acceptance; never shipped as runtime assets.",
+  "source": "Original public/data files at baseline commit; third-party material remains subject to THIRD_PARTY_NOTICES.md.",
+  "sha256": {
+    "cards_index.json.gz": "487aa7a21a42b3ff8a2f9ab627c1d06a6952cc3beab5ae1ab27f5b262fccd424",
+    "cards_format_legalities.json.gz": "f25ec76134fe8cb0620c04312f3ee3854e7ecafdd10578fcedc3b81371286c37",
+    "cards_mana_signals.json.gz": "aca69166927107a930d344b2ca463052ddcf79c730f83d3103e48604f9a17b93"
+  }
+}

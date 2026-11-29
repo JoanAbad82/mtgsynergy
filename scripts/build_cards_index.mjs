@@ -1,7 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { gzipSync } from "node:zlib";
+import { gzipSync, gunzipSync } from "node:zlib";
+import { reconcileCanonicalCards } from "./canonical_card_identity.mjs";
 
 const BULK_LIST_URL = "https://api.scryfall.com/bulk-data";
 const OUT_DIR = path.join("public", "data");
@@ -12,14 +13,6 @@ const HEADERS = {
   Accept: "application/json",
   "User-Agent": "MTGSynergy/0.1 (contact: JoanAbad)",
 };
-
-function normalizeName(name) {
-  return name
-    .normalize("NFKC")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-}
 
 async function fetchJson(url) {
   const res = await fetch(url, { headers: HEADERS });
@@ -36,16 +29,6 @@ function pickBulkItem(bulkList) {
   const fallback = items.find((item) => item.type === "default_cards");
   if (fallback) return fallback;
   throw new Error("No oracle_cards or default_cards bulk found.");
-}
-
-function isExcludedCard(card) {
-  const layout = String(card?.layout ?? "");
-  if (layout.includes("token")) return true;
-  if (layout.includes("emblem")) return true;
-  if (card?.set_type === "token") return true;
-  const typeLine = String(card?.type_line ?? "");
-  if (typeLine.includes("Token")) return true;
-  return false;
 }
 
 function buildOracleText(card) {
@@ -118,11 +101,25 @@ async function main() {
   const bulkList = await fetchJson(BULK_LIST_URL);
   const bulkItem = pickBulkItem(bulkList);
 
-  if (!bulkItem?.download_uri) {
-    throw new Error("Bulk item missing download_uri.");
+  const downloadUri = bulkItem?.jsonl_download_uri ?? bulkItem?.download_uri;
+  if (!downloadUri) {
+    throw new Error("Bulk item missing download URI.");
   }
 
-  const bulk = await fetchJson(bulkItem.download_uri);
+  let sourceSha256;
+  let bulk;
+  if (bulkItem.jsonl_download_uri) {
+    const response = await fetch(downloadUri, { headers: HEADERS });
+    if (!response.ok) {
+      throw new Error(`Fetch failed ${response.status} for ${downloadUri}`);
+    }
+    const compressed = Buffer.from(await response.arrayBuffer());
+    sourceSha256 = createHash("sha256").update(compressed).digest("hex");
+    bulk = gunzipSync(compressed).toString("utf8").split(/\r?\n/)
+      .filter(line => line.trim()).map(line => JSON.parse(line));
+  } else {
+    bulk = await fetchJson(downloadUri);
+  }
   if (!Array.isArray(bulk)) {
     throw new Error("Bulk cards payload is not an array.");
   }
@@ -130,12 +127,9 @@ async function main() {
   const byName = {};
   const byNameNorm = {};
 
-  for (const card of bulk) {
-    if (!card?.name) continue;
-    if (isExcludedCard(card)) continue;
-
+  const selection = reconcileCanonicalCards(bulk);
+  for (const [nameNorm, card] of selection.selected) {
     const name = card.name;
-    const nameNorm = normalizeName(name);
     const keywords = buildKeywords(card);
 
     byName[name] = {
@@ -162,10 +156,13 @@ async function main() {
   const manifest = {
     source: "scryfall",
     bulk_type: bulkItem.type,
-    bulk_download_uri: bulkItem.download_uri,
+    bulk_download_uri: downloadUri,
+    ...(sourceSha256 ? { source_sha256_compressed: sourceSha256 } : {}),
     bulk_updated_at: bulkItem.updated_at ?? null,
     generated_at: new Date().toISOString(),
     record_count: Object.keys(byName).length,
+    identity_sha256: selection.digest,
+    ambiguous_name_count: selection.ambiguous.length,
     sha256_gz: sha256,
     schema_version: "cardrecordmin-v1",
   };

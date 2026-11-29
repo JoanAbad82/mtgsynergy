@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { retrieveBoundedDeckContextCandidates as retrieveHistorical } from "./fixtures/t02_baseline_c76397c/external_card_candidate_retrieval_v1";
+import { verifyFrozenT02Sources } from "./fixtures/t02_baseline_c76397c/verify";
 import { analyzeMtgaExportAsync } from "../analyzer";
 import { lookupCard, __testing as indexTesting } from "../cards/lookup";
 import { computeSemanticOverlayFromDeckEntries } from "../semantic/overlay/sem_overlay_compute";
@@ -115,8 +117,9 @@ const frozenHashes: Record<string, string> = {
   "cards_mana_signals.json.gz": "aca69166927107a930d344b2ca463052ddcf79c730f83d3103e48604f9a17b93",
 };
 const sources = [
-  { id: "frozen historical baseline", root: frozenRoot, historical: true },
-  { id: "current corpus acceptance", root: "public/data", historical: false },
+  { id: "frozen historical baseline", root: frozenRoot, historical: true, formatted: false },
+  { id: "current corpus acceptance", root: "public/data", historical: false, formatted: false },
+  { id: "current formatted runtime acceptance", root: "public/data", historical: false, formatted: true },
 ] as const;
 for (const source of sources) {
 describe("published decks: " + source.id, () => {
@@ -167,9 +170,16 @@ describe("published decks: " + source.id, () => {
       const overlay = await computeSemanticOverlayFromDeckEntries(entries, lookupCard);
       expect(overlay.missingUnique).toBe(0);
       const anchors = selectDeckSemanticAnchors({ entries, edges: overlay.edgesTop, idToName: overlay.idToName });
-      const retrieval = await retrieveBoundedDeckContextCandidates({
-        anchors, presentCards: entries.map(row => ({ nameNorm: row.name_norm }))
-      });
+      const sourceStamp = legalSnapshot.source_updated_at as string;
+      const now = new Date(Date.parse(sourceStamp) + 2 * 60 * 60 * 1000);
+      if (source.historical) verifyFrozenT02Sources();
+      const retrievalInput = { anchors, presentCards: entries.map(row => ({ nameNorm: row.name_norm })) };
+      const retrieval = source.historical
+        ? await retrieveHistorical(retrievalInput)
+        : await retrieveBoundedDeckContextCandidates(source.formatted ? {...retrievalInput, format:item.format, now} : retrievalInput);
+      if (source.formatted) {
+        expect(retrieval.candidates.every(c=>statusOf({candidate:c} as DeckContextCandidateScore, item.format)==="legal")).toBe(true);
+      }
       const scored: DeckContextCandidateScore[] = [];
       for (const candidate of retrieval.candidates.slice(0, MAX_CONTEXTUALLY_SCORED_CANDIDATES)) {
         const evidence = await buildCandidateAnchorSemanticConnections({
@@ -189,13 +199,12 @@ describe("published decks: " + source.id, () => {
         (retrievalRank.get(a.candidate.identityKey) ?? Infinity)-(retrievalRank.get(b.candidate.identityKey) ?? Infinity) ||
         a.candidate.card.name.localeCompare(b.candidate.card.name));
       const before = scored.slice(0, MAX_VISIBLE_RESULTS);
-      const sourceStamp = JSON.parse(gunzipSync(legalBytes).toString("utf8")).source_updated_at as string;
       expect(JSON.parse(gunzipSync(manaBytes).toString("utf8")).source_updated_at).toBe(sourceStamp);
-      const now = new Date(Date.parse(sourceStamp) + 2 * 60 * 60 * 1000);
       const baseline = await selectFormatLegalCandidates(before, item.format, { now });
       const after = await selectFormatLegalCandidates(scored, item.format, { now });
       const visible = after.legal.slice(0, MAX_VISIBLE_RESULTS);
       if (source.historical) expect(baseline.excluded).toBe(item.expectedExcludedBefore);
+      if (source.formatted) { expect(after.excluded).toBe(0); expect(after.unknown).toHaveLength(0); }
       expect(before).toHaveLength(MAX_VISIBLE_RESULTS);
       expect(new Set(scored.map(row => row.candidate.identityKey)).size).toBe(scored.length);
       const present = new Set(entries.map(row => row.name_norm));

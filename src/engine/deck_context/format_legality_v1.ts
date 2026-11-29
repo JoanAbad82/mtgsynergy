@@ -64,42 +64,65 @@ export function clearLegalityIndexCacheForTests(): void {
   sourcePromise = null;
 }
 
-export async function selectFormatLegalCandidates(
-  ranked: readonly DeckContextCandidateScore[],
-  format: DeckLegalFormat,
-  options?: {
-    fetchSnapshot?: () => Promise<LegalitySnapshot>;
-    now?: Date;
-  },
-): Promise<LegalityCheckResult> {
-  const unknownResult = (message: string, sourceUpdatedAt: string | null = null): LegalityCheckResult => ({
-    legal: [], unknown: [...ranked], excluded: 0, restricted: 0,
-    sourceUpdatedAt, degraded: true, warning: message,
-  });
-  if (!SUPPORTED_DECK_FORMATS.includes(format)) return unknownResult("Formato no admitido.");
+type LegalityOptions = {
+  fetchSnapshot?: () => Promise<LegalitySnapshot>;
+  now?: Date;
+};
+
+async function validatedFormatSnapshot(format: DeckLegalFormat, options?: LegalityOptions) {
+  const unavailable = (warning: string, sourceUpdatedAt: string | null = null) =>
+    ({ snapshot: null, warning, sourceUpdatedAt } as const);
+  if (!SUPPORTED_DECK_FORMATS.includes(format)) return unavailable("Formato no admitido.");
   let snapshot: LegalitySnapshot;
   try {
     snapshot = await (options?.fetchSnapshot ?? loadSnapshot)();
   } catch {
-    return unknownResult("No se pudo verificar la legalidad: ninguna candidata se considera validada.");
+    return unavailable("No se pudo verificar la legalidad: ninguna candidata se considera validada.");
   }
   if (!snapshot.formats.includes(format)) {
-    return unknownResult("La instantánea no incluye el formato seleccionado.", snapshot.source_updated_at);
+    return unavailable("La instantánea no incluye el formato seleccionado.", snapshot.source_updated_at);
   }
   const snapshotTime = Date.parse(snapshot.source_updated_at);
   const nowTime = (options?.now ?? new Date()).getTime();
   if (!Number.isFinite(snapshotTime) || snapshotTime > nowTime + 86_400_000 ||
       (nowTime - snapshotTime) > MAX_LEGALITY_SNAPSHOT_AGE_DAYS * 86_400_000) {
-    return unknownResult("Los datos de legalidad están caducados o no tienen fecha fiable.", snapshot.source_updated_at);
+    return unavailable("Los datos de legalidad están caducados o no tienen fecha fiable.", snapshot.source_updated_at);
   }
+  return { snapshot, warning: null, sourceUpdatedAt: snapshot.source_updated_at } as const;
+}
+
+function statusForName(snapshot: LegalitySnapshot, name: string, format: DeckLegalFormat) {
+  const key = resolveUniqueSnapshotNameKey(snapshot.by_name_norm, name);
+  return key === null ? undefined : snapshot.by_name_norm[key]?.[format];
+}
+
+/** Pre-ranking eligibility; unavailable, stale, ambiguous and restricted are never legal. */
+export async function getFormatLegalPredicate(
+  format: DeckLegalFormat, options?: LegalityOptions,
+): Promise<(name: string) => boolean> {
+  const validated = await validatedFormatSnapshot(format, options);
+  const snapshot = validated.snapshot;
+  return snapshot ? (name) => statusForName(snapshot, name, format) === "legal" : () => false;
+}
+
+export async function selectFormatLegalCandidates(
+  ranked: readonly DeckContextCandidateScore[],
+  format: DeckLegalFormat,
+  options?: LegalityOptions,
+): Promise<LegalityCheckResult> {
+  const unknownResult = (message: string, sourceUpdatedAt: string | null = null): LegalityCheckResult => ({
+    legal: [], unknown: [...ranked], excluded: 0, restricted: 0,
+    sourceUpdatedAt, degraded: true, warning: message,
+  });
+  const validated = await validatedFormatSnapshot(format, options);
+  if (!validated.snapshot) return unknownResult(validated.warning, validated.sourceUpdatedAt);
+  const snapshot = validated.snapshot;
   const legal: DeckContextCandidateScore[] = [];
   const unknown: DeckContextCandidateScore[] = [];
   let excluded = 0;
   let restricted = 0;
   for (const row of ranked) {
-    const aliasKey = resolveUniqueSnapshotNameKey(snapshot.by_name_norm, row.candidate.card.name);
-    const value = aliasKey === null ? undefined : snapshot.by_name_norm[aliasKey];
-    const status = value?.[format];
+    const status = statusForName(snapshot, row.candidate.card.name, format);
     if (status === "legal") legal.push(row);
     else if (status === "not_legal" || status === "banned") excluded++;
     else {

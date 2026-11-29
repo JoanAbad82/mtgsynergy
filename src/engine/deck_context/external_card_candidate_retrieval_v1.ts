@@ -1,3 +1,4 @@
+import { getFormatLegalPredicate, type DeckLegalFormat } from "./format_legality_v1";
 import {
   createCardSynergyCardsIndexAdapter,
   resolveCardSynergyCandidatePool,
@@ -170,7 +171,13 @@ export async function retrieveBoundedDeckContextCandidates(input: {
   anchors: readonly DeckContextAnchor[];
   presentCards: readonly { oracleId?: string; nameNorm: string }[];
   baseUrl?: string;
+  format?: DeckLegalFormat;
+  now?: Date;
 }): Promise<DeckContextRetrievalResult> {
+  const isEligible = input.format === undefined
+    ? undefined
+    : await getFormatLegalPredicate(input.format, { now: input.now });
+  const eligibleRecord = (record: CardRecordMin) => !isEligible || isEligible(record.name);
   let activeRankingKey: string | null = null;
   let sharedPreparedCorpusPromise: Promise<PreparedDeckContextCandidateCorpus> | null = null;
   let sharedTopKPromise: Promise<ReadonlyMap<string, readonly CardRecordMin[]>> | null = null;
@@ -209,10 +216,10 @@ export async function retrieveBoundedDeckContextCandidates(input: {
         const ranked = rankPreparedDeckContextCandidateRecordsForSeedsTopK(
           anchorEntries.map((entry) => ({
             key: entry.key,
-            seed: entry.seed,
+            seed: { ...entry.seed, recognizeTypedSpell: input.format !== undefined },
             limit: RANKED_RECORDS_PER_ANCHOR,
           })),
-          corpus,
+          isEligible ? corpus.records.filter(item => eligibleRecord(item.record)) : corpus,
         );
         const records = new Map<string, readonly CardRecordMin[]>();
         for (const [key, items] of ranked) {
@@ -237,7 +244,12 @@ export async function retrieveBoundedDeckContextCandidates(input: {
     listCardsIndexRecords: async (options) => {
       const requestedLimit = typeof options?.limit === "number" ? Math.floor(options.limit) : undefined;
       if (!activeRankingKey || requestedLimit === undefined || requestedLimit <= 0) {
-        return listCardsIndexRecords({ ...options, baseUrl: input.baseUrl });
+        return listCardsIndexRecords({
+          ...options, baseUrl: input.baseUrl,
+          recordFilter: isEligible
+            ? (record) => eligibleRecord(record) && (!options?.recordFilter || options.recordFilter(record))
+            : options?.recordFilter,
+        });
       }
       const records = (await getSharedTopKRecords()).get(activeRankingKey);
       if (records) {
@@ -246,17 +258,22 @@ export async function retrieveBoundedDeckContextCandidates(input: {
 
       const rankingSeed = anchorEntries.find((entry) => entry.key === activeRankingKey)?.seed;
       if (!rankingSeed) {
-        return listCardsIndexRecords({ ...options, baseUrl: input.baseUrl });
+        return listCardsIndexRecords({
+          ...options, baseUrl: input.baseUrl,
+          recordFilter: isEligible
+            ? (record) => eligibleRecord(record) && (!options?.recordFilter || options.recordFilter(record))
+            : options?.recordFilter,
+        });
       }
       const corpus = await getSharedPreparedCorpus();
       const adapterFilter = options?.recordFilter;
       const acceptsAdapterFilter = (prepared: PreparedDeckContextCandidateRecord): boolean =>
-        adapterFilter ? adapterFilter(prepared.record) : true;
+        eligibleRecord(prepared.record) && (!adapterFilter || adapterFilter(prepared.record));
       const preparedRecords = corpus.records.filter(acceptsAdapterFilter);
       return rankPreparedDeckContextCandidateRecordsForSeedsTopK(
         [{
           key: activeRankingKey,
-          seed: rankingSeed,
+          seed: { ...rankingSeed, recognizeTypedSpell: input.format !== undefined },
           limit: requestedLimit,
         }],
         preparedRecords,
@@ -297,6 +314,7 @@ export async function retrieveBoundedDeckContextCandidates(input: {
     degradations.push(...result.degradations);
 
     for (const card of result.candidatePool) {
+      if (isEligible && !isEligible(card.name)) continue;
       const key = identity(card);
       const cardNameNorm = norm(card.name);
       const anchorOrder = retrievalOrder.size;

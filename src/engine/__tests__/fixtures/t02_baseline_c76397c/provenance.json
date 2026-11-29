@@ -1,0 +1,37 @@
+{
+  "commit": "c76397c514e8192e17ea5ebaac0a81cafb4abf1c",
+  "files": {
+    "external_card_candidate_ranking_v1.ts": {
+      "source": "src/engine/deck_context/external_card_candidate_ranking_v1.ts",
+      "original_sha256": "afa9090e4b1753f9a01368ed243501eb46d5b914a9055f74137a193e7a9b52f2",
+      "fixture_sha256": "f999aaaac0bdb61a881cd4de0646029eea794232aae9c1352190a12575bc499f",
+      "import_relocations": {
+        "../cards/types": "../../../cards/types"
+      }
+    },
+    "external_card_candidate_retrieval_v1.ts": {
+      "source": "src/engine/deck_context/external_card_candidate_retrieval_v1.ts",
+      "original_sha256": "84fdd86937b1f187cb27f294c7847f9d7bacdd4a09fb4cd0268fea3eed055b42",
+      "fixture_sha256": "b5c98f55a24791f4994caec2e03febff9792eee50f3bd53ea5620cbcd6d480fe",
+      "import_relocations": {
+        "../card_synergy_explorer": "../../../card_synergy_explorer",
+        "../card_synergy_explorer/types": "../../../card_synergy_explorer/types",
+        "../cards/types": "../../../cards/types",
+        "../cards/lookup": "../../../cards/lookup",
+        "./types": "../../../deck_context/types"
+      }
+    }
+  },
+  "assets": {
+    "cards_index.json.gz": {
+      "source": "public/data/cards_index.json.gz",
+      "sha256": "86bc845cebcee50edf0abefdd458ad26e35f735c1aa59e93fc7a04c519cf8ed4",
+      "bytes": 2405210
+    },
+    "cards_format_legalities.json.gz": {
+      "source": "public/data/cards_format_legalities.json.gz",
+      "sha256": "6a7d7c37bca83a1b837f90ec2379f25138c2f494ce3c43d90b6b9698bffda315",
+      "bytes": 357576
+    }
+  }
+}

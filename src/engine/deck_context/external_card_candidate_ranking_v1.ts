@@ -131,6 +131,8 @@ const rankingCounters = {
 
 export type DeckContextCandidateRankingSeed = {
   name: string;
+  /** Opt-in for format-aware retrieval; legacy callers remain text-only. */
+  recognizeTypedSpell?: boolean;
   oracleId?: string;
   oracle_id?: string;
   typeLine?: string | null;
@@ -353,6 +355,22 @@ function extractFeaturesFromSemanticText(parts: PreparedDeckContextSemanticText)
 
 function extractFeatures(input: DeckContextCandidateRankingSeed | CardRecordMin): SemanticFeatures {
   return extractFeaturesFromSemanticText(semanticText(input));
+}
+
+// Only anchors gain this type-derived signal. Ambiguous/multiface type lines
+// keep the existing text-only behavior; candidate features remain unchanged.
+function extractSeedFeatures(seed: DeckContextCandidateRankingSeed): SemanticFeatures {
+  const parts = semanticText(seed);
+  const features = extractFeaturesFromSemanticText(parts);
+  if (seed.recognizeTypedSpell !== true) return features;
+  const typeLine = parts.typeLine.trim();
+  const singleFace = !/[\/\r\n]/.test(typeLine);
+  const mainType = typeLine.split(/\s+[\u2014\u2013-]\s+/, 1)[0].trim();
+  const typedSpell = singleFace &&
+    /^(?:(?:basic|legendary|snow|world|ongoing|kindred|tribal)\s+)*(?:instant|sorcery)$/.test(mainType);
+  return typedSpell && !features.instantSorcery
+    ? { ...features, instantSorcery: true }
+    : features;
 }
 
 function extractCandidateFeatures(record: CardRecordMin): SemanticFeatures {
@@ -602,7 +620,7 @@ export function rankPreparedDeckContextCandidateRecords(
   seed: DeckContextCandidateRankingSeed,
   corpus: PreparedDeckContextCandidateCorpus | readonly PreparedDeckContextCandidateRecord[],
 ): readonly RankedDeckContextCardRecord[] {
-  const seedFeatures = extractFeatures(seed);
+  const seedFeatures = extractSeedFeatures(seed);
   const preparedRecords = Array.isArray(corpus) ? corpus : corpus.records;
   rankingCounters.fullSort += 1;
   return preparedRecords
@@ -627,7 +645,7 @@ export function rankPreparedDeckContextCandidateRecordsForSeedsTopK(
   const preparedRecords = Array.isArray(corpus) ? corpus : corpus.records;
   const states = requests.map((request) => ({
     request,
-    seedFeatures: extractFeatures(request.seed),
+    seedFeatures: extractSeedFeatures(request.seed),
     eligibleCount: 0,
     eligibleTopK: [] as RankedDeckContextCardRecord[],
     fallbackTopK: [] as RankedDeckContextCardRecord[],
@@ -666,14 +684,14 @@ export function isPreparedDeckContextPreRankingEligible(
   seed: DeckContextCandidateRankingSeed,
   prepared: PreparedDeckContextCandidateRecord,
 ): boolean {
-  return isPreparedDeckContextPreRankingEligibleForFeatures(extractFeatures(seed), prepared);
+  return isPreparedDeckContextPreRankingEligibleForFeatures(extractSeedFeatures(seed), prepared);
 }
 
 export function isDeckContextPreRankingEligible(
   seed: DeckContextCandidateRankingSeed,
   record: CardRecordMin,
 ): boolean {
-  const seedFeatures = extractFeatures(seed);
+  const seedFeatures = extractSeedFeatures(seed);
   if (!seedFeatures.realPayoff && !seedFeatures.instantSorcery && !seedFeatures.castTrigger) {
     return true;
   }

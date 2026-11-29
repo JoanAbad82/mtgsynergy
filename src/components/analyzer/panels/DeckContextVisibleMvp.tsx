@@ -80,6 +80,7 @@ export function DeckContextVisibleMvp({
         const retrieval = await retrieveBoundedDeckContextCandidates({
           anchors,
           presentCards: entries.map((entry) => ({ nameNorm: entry.name_norm })),
+          format: selectedFormat,
         });
 
         const scored: DeckContextCandidateScore[] = [];

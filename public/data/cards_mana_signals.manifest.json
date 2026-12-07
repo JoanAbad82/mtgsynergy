@@ -1,11 +1,11 @@
 {
   "schema_version": "cards-mana-signals-v1",
   "source": "Scryfall Oracle Cards",
-  "source_updated_at": "2026-11-28T22:01:56.962+00:00",
-  "oracle_bulk_uri": "https://data.scryfall.io/oracle-cards/oracle-cards-20261128220156.jsonl.gz",
-  "sha256_source_compressed": "b1b3075ac18ef7bd9dbb404117fdd25ce1bb4e5ab5cd37f231087a4f5a403504",
-  "identity_sha256": "607848b6f9ce6795a8523a658ff972f183cb9bade8e5ce732d15a51a3696c957",
-  "sha256_gz": "d9441ed0fa81780476e195303e5106d4f51e35429bdf4b5c7d960d1c31475e99",
+  "source_updated_at": "2026-12-07T10:02:02.404+00:00",
+  "oracle_bulk_uri": "https://data.scryfall.io/oracle-cards/oracle-cards-20261207100202.jsonl.gz",
+  "sha256_source_compressed": "f2177fb9c6a4266842f4badca1c1e1809a959dd685d74299d359133cb20d10ec",
+  "identity_sha256": "cf26a9806235ea4c0edee8c14298411ebc0c7ed481e72636c7e08b115df76af5",
+  "sha256_gz": "4ec142e6d5ff8432259b838415f2eae923f9249d46412c72907b92c42bf0c23e",
   "records": 38191,
   "unresolved": 0,
   "source_rows": 39412

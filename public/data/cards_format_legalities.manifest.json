@@ -2,10 +2,10 @@
   "schema_version": "cards-format-legalities-v1",
   "source": "scryfall",
   "source_type": "oracle_cards",
-  "source_updated_at": "2026-11-28T22:01:56.962+00:00",
-  "bulk_download_uri": "https://data.scryfall.io/oracle-cards/oracle-cards-20261128220156.jsonl.gz",
-  "source_sha256_compressed": "b1b3075ac18ef7bd9dbb404117fdd25ce1bb4e5ab5cd37f231087a4f5a403504",
-  "identity_sha256": "607848b6f9ce6795a8523a658ff972f183cb9bade8e5ce732d15a51a3696c957",
+  "source_updated_at": "2026-12-07T10:02:02.404+00:00",
+  "bulk_download_uri": "https://data.scryfall.io/oracle-cards/oracle-cards-20261207100202.jsonl.gz",
+  "source_sha256_compressed": "f2177fb9c6a4266842f4badca1c1e1809a959dd685d74299d359133cb20d10ec",
+  "identity_sha256": "cf26a9806235ea4c0edee8c14298411ebc0c7ed481e72636c7e08b115df76af5",
   "canonical_cards_index_schema": "cardrecordmin-v1",
   "canonical_cards_index_records": 38191,
   "read_oracle_records": 39412,
@@ -20,60 +20,11 @@
     "commander",
     "historic"
   ],
-  "regulatory_delta": {
-    "source": "https://magic.wizards.com/en/news/announcements/banned-and-restricted-november-30-2026",
-    "effective_date": "2026-11-30",
-    "base_source_sha256": "b1b3075ac18ef7bd9dbb404117fdd25ce1bb4e5ab5cd37f231087a4f5a403504",
-    "changes": [
-      [
-        "monstrous rage",
-        "pioneer",
-        "legal",
-        "banned"
-      ],
-      [
-        "wildgrowth walker",
-        "pioneer",
-        "legal",
-        "banned"
-      ],
-      [
-        "badgermole cub",
-        "pioneer",
-        "legal",
-        "banned"
-      ],
-      [
-        "academic dispute",
-        "pioneer",
-        "legal",
-        "banned"
-      ],
-      [
-        "amalia benavides aguirre",
-        "pioneer",
-        "banned",
-        "legal"
-      ],
-      [
-        "basking broodscale",
-        "modern",
-        "legal",
-        "banned"
-      ],
-      [
-        "malevolent rumble",
-        "modern",
-        "legal",
-        "banned"
-      ]
-    ]
-  },
   "historic_certification": {
     "schema_version": "historic-certification-v1",
-    "source_updated_at": "2026-11-28T22:01:56.962+00:00",
-    "base_source_sha256": "b1b3075ac18ef7bd9dbb404117fdd25ce1bb4e5ab5cd37f231087a4f5a403504",
-    "identity_sha256": "607848b6f9ce6795a8523a658ff972f183cb9bade8e5ce732d15a51a3696c957",
+    "source_updated_at": "2026-12-07T10:02:02.404+00:00",
+    "base_source_sha256": "f2177fb9c6a4266842f4badca1c1e1809a959dd685d74299d359133cb20d10ec",
+    "identity_sha256": "cf26a9806235ea4c0edee8c14298411ebc0c7ed481e72636c7e08b115df76af5",
     "reviewed_on": "2026-12-07",
     "sources": {
       "consolidated": "https://magic.wizards.com/en/banned-restricted-list",
@@ -84,7 +35,7 @@
       "september_14": "https://magic.wizards.com/en/news/mtg-arena/announcements-september-14-2026",
       "format": "https://magic.wizards.com/en/formats/historic"
     },
-    "consolidated_observed": "2026-12-07T01:02:18Z",
+    "consolidated_observed": "2026-12-07T12:17:05.982275+00:00",
     "consolidated_html_sha256": "fb547f71a55a907ce40b8720cb0131f880e35ea0eb1237ff915a892c09fb8194",
     "confirmed_bans": [
       "ajani, nacatl pariah // ajani, nacatl avenger",
@@ -176,7 +127,44 @@
     "unverified_names": [
       "orcish bowmasters"
     ],
-    "unverified_reason": "Wizards consolidated list conflicts with State of the Formats 2026 on tabletop Orcish Bowmasters; omit Historic status pending reconciliation."
+    "unverified_reason": "Wizards consolidated list conflicts with State of the Formats 2026 on tabletop Orcish Bowmasters; omit Historic status pending reconciliation.",
+    "regulatory_expectations": [
+      [
+        "monstrous rage",
+        "pioneer",
+        "banned"
+      ],
+      [
+        "wildgrowth walker",
+        "pioneer",
+        "banned"
+      ],
+      [
+        "badgermole cub",
+        "pioneer",
+        "banned"
+      ],
+      [
+        "academic dispute",
+        "pioneer",
+        "banned"
+      ],
+      [
+        "amalia benavides aguirre",
+        "pioneer",
+        "legal"
+      ],
+      [
+        "basking broodscale",
+        "modern",
+        "banned"
+      ],
+      [
+        "malevolent rumble",
+        "modern",
+        "banned"
+      ]
+    ]
   },
-  "sha256_gz": "11045f67e18d0d6825123f13abf582fae331b934a561318ff276cf06461c8c0e"
+  "sha256_gz": "6ed4c8dd843a1d4e73a2981e0ba145b5e442093781988137f4b753ab29f48088"
 }

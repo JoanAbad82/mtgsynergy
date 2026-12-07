@@ -110,29 +110,133 @@ export const HISTORIC_CERTIFICATION = {
   "unverified_reason": "Wizards consolidated list conflicts with State of the Formats 2026 on tabletop Orcish Bowmasters; omit Historic status pending reconciliation."
 };
 
+// A review is an explicit, source-bound record, never inferred from matching counts.
+// Historic can be renewed without altering the T01 identity selection contract.
+import { DELTA } from "./regulatory_legality_delta_20261130.mjs";
+
+const expectations = DELTA.changes.map(([name, format, , after]) => [name, format, after]);
+const sourceCounts = { legal: 16359, banned: 84, not_legal: 21748 };
+const originalReview = {
+  certificate: HISTORIC_CERTIFICATION, sourceCounts,
+  unverifiedSourceStatuses: {"orcish bowmasters":"legal"},
+  regulatoryExpectations: expectations
+};
+const renewedCertificate = {
+  ...HISTORIC_CERTIFICATION,
+  source_updated_at: "2026-12-07T10:02:02.404+00:00",
+  base_source_sha256: "f2177fb9c6a4266842f4badca1c1e1809a959dd685d74299d359133cb20d10ec",
+  identity_sha256: "cf26a9806235ea4c0edee8c14298411ebc0c7ed481e72636c7e08b115df76af5",
+  consolidated_observed: "2026-12-07T12:17:05.982275+00:00",
+  consolidated_html_sha256: "fb547f71a55a907ce40b8720cb0131f880e35ea0eb1237ff915a892c09fb8194",
+  regulatory_expectations: [
+  [
+    "monstrous rage",
+    "pioneer",
+    "banned"
+  ],
+  [
+    "wildgrowth walker",
+    "pioneer",
+    "banned"
+  ],
+  [
+    "badgermole cub",
+    "pioneer",
+    "banned"
+  ],
+  [
+    "academic dispute",
+    "pioneer",
+    "banned"
+  ],
+  [
+    "amalia benavides aguirre",
+    "pioneer",
+    "legal"
+  ],
+  [
+    "basking broodscale",
+    "modern",
+    "banned"
+  ],
+  [
+    "malevolent rumble",
+    "modern",
+    "banned"
+  ]
+]
+};
+const renewedReview = {
+  certificate: renewedCertificate, sourceCounts: { ...sourceCounts },
+  unverifiedSourceStatuses: {"orcish bowmasters":"legal"},
+  regulatoryExpectations: renewedCertificate.regulatory_expectations
+};
+const reviews = new Map([originalReview, renewedReview].map(r => [r.certificate.base_source_sha256,r]));
+
+export function requireHistoricReview(sourceHash) {
+  const review = reviews.get(sourceHash);
+  if (!review) throw Error("Historic certification requires explicit review of this source");
+  return review;
+}
+
+function checkRegulatory(rows, review) {
+  for (const [name, format, expected] of review.regulatoryExpectations) {
+    if (rows[name]?.[format] !== expected) throw Error("Historic renewal regulatory expectation mismatch: " + name + " / " + format);
+  }
+}
+
 export function certifyHistoricProjection(byNameNorm, selection, sourceHash, sourceUpdatedAt) {
-  const c = HISTORIC_CERTIFICATION;
-  if (sourceHash !== c.base_source_sha256) return null;
+  const review = requireHistoricReview(sourceHash), c = review.certificate;
+  const expectedSize = Object.values(review.sourceCounts).reduce((a,b)=>a+b,0);
   if (sourceUpdatedAt !== c.source_updated_at || selection.digest !== c.identity_sha256 ||
-      selection.selected.size !== 38191 || Object.keys(byNameNorm).length !== 38191) {
+      selection.selected.size !== expectedSize || Object.keys(byNameNorm).length !== expectedSize) {
     throw Error("Historic certification source/identity mismatch");
   }
+  checkRegulatory(byNameNorm, review);
   const banned = [], projected = [], counts = { legal: 0, banned: 0, not_legal: 0 };
   for (const [key, card] of selection.selected) {
-    if (!Object.hasOwn(byNameNorm, key)) throw Error("Historic canonical key mismatch: " + key);
+    if (!Object.hasOwn(byNameNorm, key) || Object.hasOwn(byNameNorm[key],"historic")) throw Error("Historic canonical key/projection mismatch: " + key);
     const status = card.legalities?.historic;
     if (!Object.hasOwn(counts, status)) throw Error("Unreviewed Historic status: " + key);
     counts[status]++;
     if (status === "banned") banned.push(key);
     if (c.unverified_names.includes(key)) {
-      if (status !== "legal") throw Error("Historic conflict baseline changed: " + key);
+      if (status !== review.unverifiedSourceStatuses[key]) throw Error("Historic conflict baseline changed: " + key);
     } else projected.push([key, status]);
   }
   if (JSON.stringify(banned.sort()) !== JSON.stringify(c.confirmed_bans) ||
-      counts.legal !== 16359 || counts.banned !== 84 || counts.not_legal !== 21748) {
+      Object.keys(counts).some(k=>counts[k]!==review.sourceCounts[k]) ||
+      c.unverified_names.some(k=>!selection.selected.has(k))) {
     throw Error("Historic status distribution or official bans mismatch");
   }
-  // Apply only after all preconditions have been checked.
   for (const [key, status] of projected) byNameNorm[key].historic = status;
   return c;
+}
+
+export function verifyHistoricProjection(payload, manifest) {
+  if (!payload.formats.includes("historic")) throw Error("Historic projection missing; refusing incomplete renewal");
+  const review = requireHistoricReview(manifest.source_sha256_compressed), cert = review.certificate;
+  if (JSON.stringify(payload.historic_certification) !== JSON.stringify(cert) ||
+      JSON.stringify(manifest.historic_certification) !== JSON.stringify(cert) ||
+      manifest.identity_sha256 !== cert.identity_sha256 ||
+      payload.source_updated_at !== cert.source_updated_at ||
+      JSON.stringify(payload.formats) !== JSON.stringify(manifest.formats)) {
+    throw Error("Historic certification metadata mismatch");
+  }
+  checkRegulatory(payload.by_name_norm, review);
+  const expected = {...review.sourceCounts,unknown:cert.unverified_names.length};
+  for (const name of cert.unverified_names) expected[review.unverifiedSourceStatuses[name]]--;
+  const counts = {legal:0,banned:0,not_legal:0,unknown:0}, banned=[], unknown=[];
+  for (const [key,row] of Object.entries(payload.by_name_norm)) {
+    const status = row.historic ?? "unknown";
+    if (!Object.hasOwn(counts,status)) throw Error("Uncertified Historic status");
+    counts[status]++;
+    if(status==="banned")banned.push(key);
+    if(status==="unknown")unknown.push(key);
+  }
+  if (Object.keys(counts).some(k=>counts[k]!==expected[k]) ||
+      JSON.stringify(banned.sort())!==JSON.stringify(cert.confirmed_bans) ||
+      JSON.stringify(unknown.sort())!==JSON.stringify(cert.unverified_names)) {
+    throw Error("Historic certification distribution mismatch");
+  }
 }

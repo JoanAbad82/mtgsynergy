@@ -44,7 +44,7 @@ for (const [key, card] of selection.selected) {
 }
 const regulatoryDelta = applyRegulatoryDelta(byNameNorm, sourceHash);
 const historicCertification = certifyHistoricProjection(byNameNorm, selection, sourceHash, bulk.updated_at);
-const projectedFormats = historicCertification ? [...FORMATS, "historic"] : FORMATS;
+const projectedFormats = [...FORMATS, "historic"];
 const read = rows.length;
 const mapped = Object.keys(byNameNorm).length;
 if (read < 25000 || mapped < 25000) throw Error("Scryfall bulk mismatch read=" + read + " mapped=" + mapped);
@@ -54,7 +54,7 @@ const payload = {
   source_updated_at: bulk.updated_at,
   formats: projectedFormats,
   ...(regulatoryDelta ? { regulatory_delta: regulatoryDelta } : {}),
- ...(historicCertification ? { historic_certification: historicCertification } : {}),
+ historic_certification: historicCertification,
   by_name_norm: Object.fromEntries(Object.entries(byNameNorm).sort(([a],[b]) => a.localeCompare(b, "en")))
 };
 const gz = gzipSync(Buffer.from(JSON.stringify(payload)), { level: 9, mtime: 0 });
@@ -74,7 +74,7 @@ const manifest = {
  matched_names: mapped,
  formats: projectedFormats,
  ...(regulatoryDelta ? { regulatory_delta: regulatoryDelta } : {}),
- ...(historicCertification ? { historic_certification: historicCertification } : {}),
+ historic_certification: historicCertification,
  sha256_gz: sha
 };
 await writeFile(DATA + "/cards_format_legalities.manifest.json", JSON.stringify(manifest, null, 2) + "\n", "utf8");

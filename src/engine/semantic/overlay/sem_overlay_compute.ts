@@ -10,6 +10,7 @@ import { KeyKind, keyOf } from "./sem_profile";
 type OverlayComputeResult = {
   metrics: ReturnType<typeof buildSemanticOverlayMetrics>;
   edgesTop: ReturnType<typeof buildSemanticEdges>;
+  edgesFull: ReturnType<typeof buildSemanticEdges>;
   idToName: Record<number, string>;
   resolvedUnique: number;
   missingUnique: number;
@@ -221,6 +222,7 @@ export async function computeSemanticOverlayFromDeckEntries(
   return {
     metrics,
     edgesTop,
+    edgesFull: edges,
     idToName,
     resolvedUnique,
     missingUnique,

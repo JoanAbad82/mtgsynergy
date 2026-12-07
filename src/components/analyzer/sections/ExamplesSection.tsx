@@ -7,7 +7,7 @@ const example1 = `Deck
 4 Soul-Scar Mage
 4 Emberheart Challenger
 4 Kumano Faces Kakkazan
-4 Monstrous Rage
+4 Infuriate
 4 Lightning Strike
 4 Play with Fire
 4 Burst Lightning

@@ -6,6 +6,7 @@ import { createInterface } from "node:readline";
 
 const DATA = "public/data";
 import { FORMATS, reconcileCanonicalCards, assertCanonicalProjection } from "./canonical_card_identity.mjs";
+import { applyRegulatoryDelta } from "./regulatory_legality_delta_20261130.mjs";
 const HEADERS = { Accept: "application/json", "User-Agent": "MTGSynergy/0.1 (local static legality builder)" };
 const oracleManifest = JSON.parse(await readFile(DATA + "/cards_index.manifest.json", "utf8"));
 const canonical = JSON.parse(gunzipSync(await readFile(DATA + "/cards_index.json.gz")).toString("utf8"));
@@ -40,6 +41,7 @@ for (const [key, card] of selection.selected) {
   }
   byNameNorm[key] = statuses;
 }
+const regulatoryDelta = applyRegulatoryDelta(byNameNorm, sourceHash);
 const read = rows.length;
 const mapped = Object.keys(byNameNorm).length;
 if (read < 25000 || mapped < 25000) throw Error("Scryfall bulk mismatch read=" + read + " mapped=" + mapped);
@@ -48,6 +50,7 @@ const payload = {
   provider: "Scryfall",
   source_updated_at: bulk.updated_at,
   formats: FORMATS,
+  ...(regulatoryDelta ? { regulatory_delta: regulatoryDelta } : {}),
   by_name_norm: Object.fromEntries(Object.entries(byNameNorm).sort(([a],[b]) => a.localeCompare(b, "en")))
 };
 const gz = gzipSync(Buffer.from(JSON.stringify(payload)), { level: 9, mtime: 0 });
@@ -66,6 +69,7 @@ const manifest = {
  read_oracle_records: read,
  matched_names: mapped,
  formats: FORMATS,
+ ...(regulatoryDelta ? { regulatory_delta: regulatoryDelta } : {}),
  sha256_gz: sha
 };
 await writeFile(DATA + "/cards_format_legalities.manifest.json", JSON.stringify(manifest, null, 2) + "\n", "utf8");

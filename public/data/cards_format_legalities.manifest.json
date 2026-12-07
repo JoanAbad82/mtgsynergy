@@ -19,5 +19,54 @@
     "pauper",
     "commander"
   ],
-  "sha256_gz": "6a7d7c37bca83a1b837f90ec2379f25138c2f494ce3c43d90b6b9698bffda315"
+  "regulatory_delta": {
+    "source": "https://magic.wizards.com/en/news/announcements/banned-and-restricted-november-30-2026",
+    "effective_date": "2026-11-30",
+    "base_source_sha256": "b1b3075ac18ef7bd9dbb404117fdd25ce1bb4e5ab5cd37f231087a4f5a403504",
+    "changes": [
+      [
+        "monstrous rage",
+        "pioneer",
+        "legal",
+        "banned"
+      ],
+      [
+        "wildgrowth walker",
+        "pioneer",
+        "legal",
+        "banned"
+      ],
+      [
+        "badgermole cub",
+        "pioneer",
+        "legal",
+        "banned"
+      ],
+      [
+        "academic dispute",
+        "pioneer",
+        "legal",
+        "banned"
+      ],
+      [
+        "amalia benavides aguirre",
+        "pioneer",
+        "banned",
+        "legal"
+      ],
+      [
+        "basking broodscale",
+        "modern",
+        "legal",
+        "banned"
+      ],
+      [
+        "malevolent rumble",
+        "modern",
+        "legal",
+        "banned"
+      ]
+    ]
+  },
+  "sha256_gz": "52dcb970ea670a94112ae5af8d8d3c28b97d68de2c265ec2bbae13c25de1b660"
 }

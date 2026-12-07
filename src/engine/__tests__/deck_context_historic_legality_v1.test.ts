@@ -8,8 +8,8 @@ import { lookupCard, __testing as indexTesting } from "../cards/lookup";
 import { computeSemanticOverlayFromDeckEntries } from "../semantic/overlay/sem_overlay_compute";
 import { retrieveBoundedDeckContextCandidates, selectDeckSemanticAnchors } from "../deck_context";
 import { __testing as retrievalTesting } from "../deck_context/external_card_candidate_retrieval_v1";
-const cardBytes=readFileSync("public/data/cards_index.json.gz");
-const legalBytes=readFileSync("public/data/cards_format_legalities.json.gz");
+const cardBytes=readFileSync(new URL("./fixtures/t02_baseline_c76397c/cards_index.json.gz",import.meta.url));
+const legalBytes=readFileSync(new URL("./fixtures/t04_1_ba2355f/cards_format_legalities.json.gz",import.meta.url));
 const snapshot=JSON.parse(gunzipSync(legalBytes).toString("utf8"));
 const fmt="historic" as any;
 const now=new Date("2026-12-07T01:03:00Z");
@@ -39,7 +39,7 @@ describe("Historic certification and deterministic retrieval",()=>{
   expect(banned.sort()).toEqual(officialBans);
   expect(status("Orcish Bowmasters")).toBeUndefined();
   expect(snapshot.historic_certification.unverified_names).toEqual(["orcish bowmasters"]);
-  expect(JSON.parse(readFileSync("public/data/cards_format_legalities.manifest.json","utf8")).historic_certification).toEqual(snapshot.historic_certification);
+  expect(JSON.parse(readFileSync(new URL("./fixtures/t04_1_ba2355f/cards_format_legalities.manifest.json",import.meta.url),"utf8")).historic_certification).toEqual(snapshot.historic_certification);
  });
  it("blocks bans, unknown names, conflict and old A- identities at both gates",async()=>{
   const legal=["Counterspell","Oracle of the Alpha","Rusko, Clockmaker","Nashi, Illusion Gadgeteer","Faithless Looting","Monastery Swiftspear","Life // Death"];

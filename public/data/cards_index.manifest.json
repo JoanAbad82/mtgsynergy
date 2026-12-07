@@ -1,13 +1,13 @@
 {
   "source": "scryfall",
   "bulk_type": "oracle_cards",
-  "bulk_download_uri": "https://data.scryfall.io/oracle-cards/oracle-cards-20261128220156.jsonl.gz",
-  "source_sha256_compressed": "b1b3075ac18ef7bd9dbb404117fdd25ce1bb4e5ab5cd37f231087a4f5a403504",
-  "bulk_updated_at": "2026-11-28T22:01:56.962+00:00",
-  "generated_at": "2026-11-29T00:37:09.272Z",
+  "bulk_download_uri": "https://data.scryfall.io/oracle-cards/oracle-cards-20261207100202.jsonl.gz",
+  "source_sha256_compressed": "f2177fb9c6a4266842f4badca1c1e1809a959dd685d74299d359133cb20d10ec",
+  "bulk_updated_at": "2026-12-07T10:02:02.404+00:00",
+  "generated_at": "2026-12-07T12:19:39.847Z",
   "record_count": 38191,
-  "identity_sha256": "607848b6f9ce6795a8523a658ff972f183cb9bade8e5ce732d15a51a3696c957",
+  "identity_sha256": "cf26a9806235ea4c0edee8c14298411ebc0c7ed481e72636c7e08b115df76af5",
   "ambiguous_name_count": 21,
-  "sha256_gz": "86bc845cebcee50edf0abefdd458ad26e35f735c1aa59e93fc7a04c519cf8ed4",
+  "sha256_gz": "b83a61c8b8494219d2b701d4c3628c3d5e500197f5c2851a9ccb6da365fa1d33",
   "schema_version": "cardrecordmin-v1"
 }

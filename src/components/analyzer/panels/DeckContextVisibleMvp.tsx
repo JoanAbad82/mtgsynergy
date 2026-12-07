@@ -164,6 +164,14 @@ export function DeckContextVisibleMvp({
           La legalidad se consulta en una instantánea local de Scryfall. No se envían cartas
           del mazo a Scryfall. Si faltan datos o están caducados, no se presentan como verificadas.
         </p>
+        {selectedFormat === "historic" && (
+          <p className="muted" data-testid="historic-certification-note">
+            Histórico: verificación de candidatas, no del mazo completo.
+            Revisión normativa del 07/12/2026: Orcish Bowmasters sin legalidad confirmada
+            por discrepancia entre fuentes oficiales; no se recomienda.
+            No se convierten automáticamente variantes A- antiguas.
+          </p>
+        )}
       </div>
       <ExternalCardDiscoveryPanel
         candidates={candidates}

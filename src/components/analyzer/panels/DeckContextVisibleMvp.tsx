@@ -57,12 +57,12 @@ export function DeckContextVisibleMvp({
           lookupCard);
         const anchors = selectDeckSemanticAnchors({
           entries,
-          edges: overlay.edgesTop,
+          edges: overlay.edgesFull,
           idToName: overlay.idToName,
         });
         const internal = buildDeckSemanticCompatibilityContext({
           entries,
-          edges: overlay.edgesTop,
+          edges: overlay.edgesFull,
           idToName: overlay.idToName,
           coverage: null,
         });

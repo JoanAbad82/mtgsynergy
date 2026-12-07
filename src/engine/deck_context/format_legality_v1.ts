@@ -4,7 +4,7 @@ import { resolveUniqueSnapshotNameKey } from "../cards/canonical_identity_v1";
 import type { DeckContextCandidateScore } from "./types";
 
 export const SUPPORTED_DECK_FORMATS = [
-  "standard", "pioneer", "modern", "legacy", "vintage", "pauper",
+  "standard", "pioneer", "modern", "legacy", "vintage", "pauper", "historic",
 ] as const;
 export type DeckLegalFormat = (typeof SUPPORTED_DECK_FORMATS)[number];
 
@@ -14,6 +14,7 @@ type LegalitySnapshot = {
   provider: string;
   source_updated_at: string;
   formats: string[];
+  historic_certification?: { schema_version: string; source_updated_at: string; unverified_names: string[] };
   by_name_norm: Record<string, Record<string, ScryfallLegalStatus>>;
 };
 
@@ -82,6 +83,15 @@ async function validatedFormatSnapshot(format: DeckLegalFormat, options?: Legali
   if (!snapshot.formats.includes(format)) {
     return unavailable("La instantánea no incluye el formato seleccionado.", snapshot.source_updated_at);
   }
+  if (format === "historic") {
+    const cert = snapshot.historic_certification;
+    if (!cert || cert.schema_version !== "historic-certification-v1" ||
+        cert.source_updated_at !== snapshot.source_updated_at ||
+        !Array.isArray(cert.unverified_names) ||
+        !cert.unverified_names.every(name => typeof name === "string")) {
+      return unavailable("Histórico: instantánea sin certificación normativa.", snapshot.source_updated_at);
+    }
+  }
   const snapshotTime = Date.parse(snapshot.source_updated_at);
   const nowTime = (options?.now ?? new Date()).getTime();
   if (!Number.isFinite(snapshotTime) || snapshotTime > nowTime + 86_400_000 ||
@@ -93,7 +103,8 @@ async function validatedFormatSnapshot(format: DeckLegalFormat, options?: Legali
 
 function statusForName(snapshot: LegalitySnapshot, name: string, format: DeckLegalFormat) {
   const key = resolveUniqueSnapshotNameKey(snapshot.by_name_norm, name);
-  return key === null ? undefined : snapshot.by_name_norm[key]?.[format];
+  if (key === null || (format === "historic" && snapshot.historic_certification?.unverified_names.includes(key))) return undefined;
+  return snapshot.by_name_norm[key]?.[format];
 }
 
 /** Pre-ranking eligibility; unavailable, stale, ambiguous and restricted are never legal. */

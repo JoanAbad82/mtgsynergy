@@ -7,6 +7,7 @@ import { createInterface } from "node:readline";
 const DATA = "public/data";
 import { FORMATS, reconcileCanonicalCards, assertCanonicalProjection } from "./canonical_card_identity.mjs";
 import { applyRegulatoryDelta } from "./regulatory_legality_delta_20261130.mjs";
+import { certifyHistoricProjection } from "./historic_legality_certification_20261207.mjs";
 const HEADERS = { Accept: "application/json", "User-Agent": "MTGSynergy/0.1 (local static legality builder)" };
 const oracleManifest = JSON.parse(await readFile(DATA + "/cards_index.manifest.json", "utf8"));
 const canonical = JSON.parse(gunzipSync(await readFile(DATA + "/cards_index.json.gz")).toString("utf8"));
@@ -42,6 +43,8 @@ for (const [key, card] of selection.selected) {
   byNameNorm[key] = statuses;
 }
 const regulatoryDelta = applyRegulatoryDelta(byNameNorm, sourceHash);
+const historicCertification = certifyHistoricProjection(byNameNorm, selection, sourceHash, bulk.updated_at);
+const projectedFormats = historicCertification ? [...FORMATS, "historic"] : FORMATS;
 const read = rows.length;
 const mapped = Object.keys(byNameNorm).length;
 if (read < 25000 || mapped < 25000) throw Error("Scryfall bulk mismatch read=" + read + " mapped=" + mapped);
@@ -49,8 +52,9 @@ const payload = {
   schema_version: "cards-format-legalities-v1",
   provider: "Scryfall",
   source_updated_at: bulk.updated_at,
-  formats: FORMATS,
+  formats: projectedFormats,
   ...(regulatoryDelta ? { regulatory_delta: regulatoryDelta } : {}),
+ ...(historicCertification ? { historic_certification: historicCertification } : {}),
   by_name_norm: Object.fromEntries(Object.entries(byNameNorm).sort(([a],[b]) => a.localeCompare(b, "en")))
 };
 const gz = gzipSync(Buffer.from(JSON.stringify(payload)), { level: 9, mtime: 0 });
@@ -68,8 +72,9 @@ const manifest = {
  canonical_cards_index_records: knownNames.size,
  read_oracle_records: read,
  matched_names: mapped,
- formats: FORMATS,
+ formats: projectedFormats,
  ...(regulatoryDelta ? { regulatory_delta: regulatoryDelta } : {}),
+ ...(historicCertification ? { historic_certification: historicCertification } : {}),
  sha256_gz: sha
 };
 await writeFile(DATA + "/cards_format_legalities.manifest.json", JSON.stringify(manifest, null, 2) + "\n", "utf8");

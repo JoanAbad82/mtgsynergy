@@ -47,7 +47,13 @@ describe("regulatory delta provenance and exact scope",()=>{
   const expected=structuredClone(old);
   const meta=applyRegulatoryDelta(expected.by_name_norm,SOURCE_SHA256);
   expect(meta?.effective_date).toBe("2026-11-30");
-  expect(snapshot).toEqual({...expected,regulatory_delta:meta});
+  // T04.1 is an additive projection; the entire T03.1 contract remains exact
+  // over the original formats, with no change to any old cell or metadata.
+  const legacyProjection = structuredClone(snapshot);
+  delete legacyProjection.historic_certification;
+  legacyProjection.formats = legacyProjection.formats.filter((format:string)=>format!=="historic");
+  for (const row of Object.values(legacyProjection.by_name_norm) as Record<string,unknown>[]) delete row.historic;
+  expect(legacyProjection).toEqual({...expected,regulatory_delta:meta});
   const manifest=JSON.parse(readFileSync("public/data/cards_format_legalities.manifest.json","utf8"));
   expect(manifest.regulatory_delta).toEqual(meta);
   expect(manifest.source_updated_at).toBe(old.source_updated_at);

@@ -1,6 +1,9 @@
 import type { SemanticCardIR } from "../contract";
-import { ActionId, EventId, ResourceId } from "../contract";
+import { ActionId, CostId, EventId, ResourceId } from "../contract";
 import { buildSemanticCardProfile, KeyKind, keyOf } from "./sem_profile";
+import { classifyContextual } from "./sem_sacrifice_contextual_evidence_v1";
+import { classifyCastContext } from "./sem_cast_contextual_evidence_v1";
+import { classifyBlinkContext } from "./sem_blink_contextual_evidence_v1";
 
 export type SemanticEdgeReason = {
   key: number;
@@ -20,10 +23,21 @@ type CardInput = {
   card_id: number;
   ir: SemanticCardIR;
   oracle_text?: string;
+  sacrificeContext?: Parameters<typeof classifyContextual>[0];
 };
 
 type BuildSemanticEdgesOptions = {
   includeLocalOnly?: boolean;
+  /** Exclude only the legacy cast-payoff damage consumption from cross-card edges. */
+  excludeArtificialCastDamageSupport?: boolean;
+  /** Require bounded compatible evidence for existing cross-card ETB reasons. */
+  requireCompatibleEtbEvidence?: boolean;
+  /** Require explicit compatible evidence for existing cross-card sacrifice reasons. */
+  requireCompatibleSacrificeEvidence?: boolean;
+  /** Strict ability-local evidence for existing sacrifice reasons; supersedes S01 when enabled. */
+  requireContextualSacrificeEvidence?: boolean;
+  requireContextualCastEvidence?: boolean;
+  requireContextualBlinkEvidence?: boolean;
 };
 
 function applyCreatureDiesPayoffBridge(profile: ReturnType<typeof buildSemanticCardProfile>): number[] {
@@ -752,10 +766,180 @@ function explicitCreateTokenTextEvidence(text: string): boolean {
   return normalized.includes("create") && normalized.includes("token");
 }
 
+type EtbCrossEvidence = "compatible" | "incompatible" | "unknown";
+
+type EtbTokenEvidence =
+  | { kind: "creature"; color: string; power: number; words: string[] }
+  | { kind: "noncreature" };
+
+/** Only explicit, unquoted token-creation evidence; no inference from UNKNOWN_TOKEN. */
+function explicitEtbTokenEvidence(card: CardInput): EtbTokenEvidence | undefined {
+  const oracle = card.oracle_text ?? "";
+  if ((oracle.match(/"/g)?.length ?? 0) % 2 !== 0) return undefined;
+  if (!card.ir.frames.some(frame => frame.do.some(effect => effect.action === ActionId.CREATE_TOKEN))) return undefined;
+  if ((oracle.match(/\bcreates?\b/gi)?.length ?? 0) !== 1) return undefined;
+  const text = oracle.replace(/"[^"]*"/g, " ").toLowerCase();
+  // An imperative Create clause implies the controller of the resolving ability/spell.
+  // Explicit other-player creators, multiple creations, and copy effects are unsupported.
+  const creature = /(?:^|[.,:;•])\s*create (?:a|an|one|two|three|four|\d+|x) (?:tapped )?(\d+)\/\d+ (colorless|(?:white|blue|black|red|green)(?: and (?:white|blue|black|red|green))?) ([a-z]+(?: [a-z]+){0,3}) creature tokens?\b/.exec(text);
+  if (creature) {
+    return { kind: "creature", color: creature[2], power: Number(creature[1]), words: creature[3].split(" ") };
+  }
+  if (/(?:^|[.,:;•])\s*create (?:a|an|one|two|three|four|\d+|x) (?:tapped )?(?:treasure|food|clue|blood|powerstone|map) tokens?\b/.test(text)) {
+    return { kind: "noncreature" };
+  }
+  return undefined;
+}
+
+/**
+ * Conservative evidence for an existing cross-card ETB reason, in an own-deck context.
+ * This is not a general trigger parser: unsupported clauses abstain, and printed
+ * token characteristics are not an evaluation of continuous effects or game state.
+ */
+export function classifyEtbCrossEvidence(from: CardInput, to: CardInput): EtbCrossEvidence {
+  const token = explicitEtbTokenEvidence(from);
+  const oracle = to.oracle_text ?? "";
+  if (!token || !oracle || (oracle.match(/"/g)?.length ?? 0) % 2 !== 0) return "unknown";
+  if (!to.ir.frames.some(frame => frame.watch.some(watch => watch.id === EventId.ENTERS_BATTLEFIELD))) return "unknown";
+  const text = oracle.replace(/"[^"]*"/g, " ").toLowerCase();
+  const entersCount = (text.match(/\benters?\b/g) ?? []).length;
+  let incompatible = 0;
+  let unsupported = false;
+  const external = /\bwhen(?:ever)? (?:a|an|another) (nontoken )?(?:(colorless|white|blue|black|red|green) )?([a-z]+)(?: (you control|an opponent controls))?(?: with power (\d+) or (less|greater))? enters(?: the battlefield)?,\s*/g;
+  for (const match of text.matchAll(external)) {
+    const [, nontoken, color, noun, controller, power, comparison] = match;
+    if (nontoken || controller === "an opponent controls") {
+      incompatible += 1;
+      continue;
+    }
+    if (noun === "creature" && token.kind === "noncreature") {
+      incompatible += 1;
+      continue;
+    }
+    if (token.kind !== "creature" || (noun !== "creature" && !token.words.includes(noun))) {
+      unsupported = true;
+      continue;
+    }
+    if (color && !token.color.split(" and ").includes(color)) {
+      incompatible += 1;
+      continue;
+    }
+    // A simple power constraint is evaluated against the explicit base token power.
+    if (power && (comparison === "less" ? token.power > Number(power) : token.power < Number(power))) {
+      incompatible += 1;
+      continue;
+    }
+    if (/^if\b/.test(text.slice((match.index ?? 0) + match[0].length))) {
+      unsupported = true;
+      continue;
+    }
+    return "compatible";
+  }
+  // These explicit self/commander entry clauses cannot be caused by an ordinary
+  // token created by a different card. Named or otherwise opaque clauses abstain.
+  incompatible += (text.match(/\b(?:when(?:ever)?|as) this (?:creature|enchantment|artifact|permanent|land|siege|battle|planeswalker) enters\b|\bthis land enters tapped\b|\bwhen(?:ever)? your commander enters\b/g) ?? []).length;
+  return !unsupported && incompatible > 0 && incompatible === entersCount ? "incompatible" : "unknown";
+}
+
+type SacrificeCrossEvidence = "compatible" | "incompatible" | "unknown";
+type SacrificeObject = { kind: string; token: "yes" | "no" | "either" };
+type SacrificeDemand = { kind: string; tokenOnly: boolean; nontoken: boolean; actor: string };
+
+function explicitOwnSacrificeCosts(card: CardInput): SacrificeObject[] {
+  const oracle = card.oracle_text ?? "";
+  if (!oracle || (oracle.match(/"/g)?.length ?? 0) % 2 !== 0 ||
+      !card.ir.frames.some(frame => frame.cost.some(cost => cost.cost === CostId.SACRIFICE_AS_COST))) return [];
+  const text = oracle.replace(/"[^"]*"/g, " ").toLowerCase();
+  const out: SacrificeObject[] = [];
+  const object = "(a|an|another|this) (permanent|creature|artifact|token|food|treasure|clue|blood|land|enchantment|planeswalker|battle)(?: or (creature|artifact))?";
+  const activated = new RegExp("(?:^|[.]\\s*)(?:\\{[^}]+\\}\\s*,\\s*)*sacrifice " + object + "(?:,\\s*[^.:]{1,60})?\\s*:", "g");
+  const additional = new RegExp("\\bas an additional cost to cast this spell,\\s*sacrifice " + object + "(?=[.,;]|$)", "g");
+  for (const pattern of [activated, additional]) {
+    for (const m of text.matchAll(pattern)) {
+      if (m[1] === "this" && m[2] === "token") continue;
+      for (const kind of [m[2], m[3]].filter(Boolean)) {
+        out.push({ kind, token: m[1] === "this" ? "no" : "either" });
+      }
+    }
+  }
+  // A quoted cost is not the card's own activated ability. A narrow, explicit
+  // own-token grant can nevertheless produce a later sacrifice event when
+  // its controller activates that token's ability. No arbitrary quoted grants.
+  const created = explicitEtbTokenEvidence(card);
+  if (created?.kind === "creature" &&
+      /\bcreature tokens?(?:\s+with|\.\s+it has)\s+"(?:\{[^}]+\}\s*,\s*)*sacrifice this token\s*:/i.test(oracle)) {
+    out.push({ kind: "creature", token: "yes" });
+    if (created.words.includes("artifact")) out.push({ kind: "artifact", token: "yes" });
+  }
+  return out;
+}
+
+function sacrificeObjectMatches(source: SacrificeObject, demand: SacrificeDemand): boolean {
+  if (demand.actor === "an opponent") return false;
+  if (demand.tokenOnly && source.token === "no") return false;
+  if (demand.nontoken && (source.token === "yes" || source.kind === "token")) return false;
+  if (demand.kind === "token") return source.token !== "no";
+  if (demand.kind === "permanent" || source.kind === "permanent") return true;
+  if (source.kind === demand.kind) return true;
+  const artifacts = ["food", "treasure", "clue", "blood"];
+  if (demand.kind === "artifact" && artifacts.includes(source.kind)) return true;
+  if (source.kind === "artifact" && artifacts.includes(demand.kind) && source.token !== "no") return true;
+  // A generic token cost can choose an appropriate token permanent.
+  return source.kind === "token" && !demand.nontoken;
+}
+
+/** Bounded own-deck compatibility for an EXISTING sacrifice reason.
+ * This is not a sacrifice/death effect generator. Unsupported wording,
+ * missing metadata, and arbitrary grants abstain; local evidence is untouched. */
+export function classifySacrificeCrossEvidence(from: CardInput, to: CardInput): SacrificeCrossEvidence {
+  const oracle = to.oracle_text ?? "";
+  if (!oracle || (oracle.match(/"/g)?.length ?? 0) % 2 !== 0 ||
+      !to.ir.frames.some(frame => frame.watch.some(watch => watch.id === EventId.SACRIFICE))) return "unknown";
+  const text = oracle.replace(/"[^"]*"/g, " ").toLowerCase();
+  const clauses = Array.from(text.matchAll(/\bwhen(?:ever)?\s+([^.,]+),\s*/g));
+  const demands: SacrificeDemand[] = [];
+  let unsupported = false;
+  for (const clause of clauses) {
+    if (!/\bsacrifice(?:s)?\b/.test(clause[1])) continue;
+    const m = /^(you|a player|any player|an opponent) (?:create or )?sacrifices? (?:a|an|another|one or more) (nontoken )?(permanent|creature|artifact|token|food|treasure|clue|blood|land|enchantment|planeswalker|battle)s?$/.exec(clause[1]);
+    if (!m || /^if\b/.test(text.slice((clause.index ?? 0) + clause[0].length))) {
+      unsupported = true;
+      continue;
+    }
+    demands.push({ actor: m[1], kind: m[3], tokenOnly: m[3] === "token", nontoken: !!m[2] });
+  }
+  if (!demands.length) {
+    // A sacrifice mentioned only in an effect or a quoted granted ability
+    // does not establish an external sacrifice listener on this card.
+    if (unsupported || /\bwhen(?:ever)?\b[^.]*\bsacrifices?\b[^.,]*$/i.test(text)) return "unknown";
+    return "incompatible";
+  }
+  const sources = explicitOwnSacrificeCosts(from);
+  if (!sources.length) return "unknown";
+  if (demands.some(demand => sources.some(source => sacrificeObjectMatches(source, demand)))) return "compatible";
+  return unsupported ? "unknown" : "incompatible";
+}
+
 export function buildSemanticEdges(inputCards: CardInput[], options?: BuildSemanticEdgesOptions): SemanticEdge[] {
   const includeLocalOnly = options?.includeLocalOnly ?? true;
+  const excludeArtificialCastDamageSupport = options?.excludeArtificialCastDamageSupport ?? false;
+  const castDamageSupportKey = keyOf(KeyKind.ACTION, ActionId.DEAL_DAMAGE);
+  const requireCompatibleEtbEvidence = options?.requireCompatibleEtbEvidence ?? false;
+  const etbCrossKey = keyOf(KeyKind.EVENT, EventId.ENTERS_BATTLEFIELD);
+  const sacrificeCrossKey = keyOf(KeyKind.EVENT, EventId.SACRIFICE);
+  const castCrossKey = keyOf(KeyKind.EVENT, EventId.CAST_SPELL);
+  const requireCompatibleSacrificeEvidence = options?.requireCompatibleSacrificeEvidence ?? false;
+  const requireContextualSacrificeEvidence = options?.requireContextualSacrificeEvidence ?? false;
   const cards = inputCards.map((card) => ({
     ...card,
+    // Mirror the legacy contribution in sem_profile.ts, without mutating profiles.
+    artificialCastDamageCount: excludeArtificialCastDamageSupport
+      ? card.ir.frames.reduce((count, frame) => count + (
+          frame.watch.some((watch) => watch.id === EventId.CAST_SPELL)
+            ? frame.do.filter((effect) => effect.action === ActionId.DEAL_DAMAGE).length
+            : 0
+        ), 0)
+      : 0,
     profile:
       (card as { profile?: ReturnType<typeof buildSemanticCardProfile> }).profile ??
       buildSemanticCardProfile(card.ir, card.oracle_text ?? ""),
@@ -774,8 +958,14 @@ export function buildSemanticEdges(inputCards: CardInput[], options?: BuildSeman
       const producedEntries = Array.from(from.profile.produced.entries()).sort((a, b) => a[0] - b[0]);
       for (const [key, prodEntry] of producedEntries) {
         const consEntry = to.profile.consumed.get(key);
-        const consWeight = consEntry?.count ?? 0;
+        const consWeight = (consEntry?.count ?? 0) -
+          (key === castDamageSupportKey ? to.artificialCastDamageCount : 0);
         if (!consWeight) continue;
+        if (options?.requireContextualCastEvidence && key === castCrossKey && classifyCastContext(from.sacrificeContext ?? {}, to.sacrificeContext ?? {}) === "incompatible") continue;
+        if (requireCompatibleEtbEvidence && key === etbCrossKey && classifyEtbCrossEvidence(from, to) !== "compatible") continue;
+        if (key === sacrificeCrossKey && (requireContextualSacrificeEvidence
+          ? !classifyContextual(from.sacrificeContext ?? {}, to.sacrificeContext ?? {}, "H01", "unknown").keep
+          : requireCompatibleSacrificeEvidence && classifySacrificeCrossEvidence(from, to) !== "compatible")) continue;
         if (prodEntry.origin === "cost" && consEntry?.origin === "cost") continue;
         const weight = Math.min(prodEntry.count, consWeight);
         if (weight <= 0) continue;
@@ -783,6 +973,13 @@ export function buildSemanticEdges(inputCards: CardInput[], options?: BuildSeman
         reasons.push({ key, weight });
       }
 
+      if (options?.requireContextualBlinkEvidence) {
+        const evidence = classifyBlinkContext(from.sacrificeContext ?? {}, to.sacrificeContext ?? {});
+        const key = evidence === "etb" ? etbCrossKey : evidence === "exile" ? keyOf(KeyKind.ACTION, ActionId.EXILE_PERMANENT) : undefined;
+        if (key !== undefined && !reasons.some(reason => reason.key === key)) {
+          reasons.push({key,weight:1}); score += 1;
+        }
+      }
       if (score > 0) {
         reasons.sort((a, b) => a.key - b.key);
         edges.push({ from: from.card_id, to: to.card_id, score, reasons });

@@ -41,9 +41,9 @@ Live: https://mtgsynergy.com/es/explorador-de-sinergias-mtg/
 
 The explorer is an **iterative beta** for discovering cards connected to one or two seed cards.
 
-The current public surface works from a local card index and exposes an evolving candidate/ranking workflow. Internally, the repository already contains contracts and modules for seed resolution, candidate pools, normalization, ranking-related work, semantic signals, and explainable candidate output.
+The V1 explorer implementation in this branch uses a local card index, deterministic contextual recovery, and causal relationship evidence. It resolves one or two seed cards and displays up to eight ranked candidates, with directed reasons and Oracle text. The contextual score is not SPS, format legality, or competitive performance.
 
-This surface should be treated as experimental. It is not yet a final recommendation engine.
+The explorer remains a public beta with incomplete semantic coverage. See [V1 explorer scope and limitations](docs/ops/MTGSYNERGY_V1_RELEASE.md). The live link reflects the deployed version, not an assurance that this branch has been deployed.
 
 ## Design principles
 
@@ -149,7 +149,7 @@ No application database is required for the public analyzer.
 
 Requirements:
 
-- Node.js 22.22.0 (pinned in [`.node-version`](.node-version) for reproducible builds)
+- Node.js 22.23.4 (pinned in [`.node-version`](.node-version) for reproducible builds)
 - npm
 
 Install and start the development server:

@@ -1,3 +1,4 @@
+import { isBlinkContext } from "../semantic/overlay/sem_blink_contextual_evidence_v1";
 import { lookupCard } from "../cards/lookup";
 import type { CardSynergyCandidateCard } from "../card_synergy_explorer/types";
 import type { SemanticCardIR } from "../semantic/contract";
@@ -55,6 +56,7 @@ export async function buildCandidateAnchorSemanticConnections(input: {
   anchors: readonly DeckContextAnchor[];
   baseUrl?: string;
   lookupCardFn?: typeof lookupCard;
+  semanticProjection?: "causal-v1" | "causal-v2" | "causal-v3";
 }): Promise<CandidateAnchorSemanticConnectionBuildResult> {
   const degradations: CandidateAnchorSemanticDegradation[] = [];
   const connections: CandidateAnchorSemanticConnection[] = [];
@@ -154,13 +156,22 @@ export async function buildCandidateAnchorSemanticConnections(input: {
         card_id: 1,
         ir: candidatePairIr,
         oracle_text: normalizeOracleTextV1(candidateOracle),
+        ...((input.semanticProjection === "causal-v2" || input.semanticProjection === "causal-v3") ? { sacrificeContext: { raw_oracle: candidateOracle, name: candidateName, type_line: candidateType } } : {}),
       },
       {
         card_id: 2,
         ir: anchorPairIr,
         oracle_text: normalizeOracleTextV1(anchorOracle),
+        ...((input.semanticProjection === "causal-v2" || input.semanticProjection === "causal-v3") ? { sacrificeContext: { raw_oracle: anchorOracle, name: anchor.name, type_line: anchorType } } : {}),
       },
-    ]);
+    ], input.semanticProjection === "causal-v1" || input.semanticProjection === "causal-v2" || input.semanticProjection === "causal-v3" ? {
+      excludeArtificialCastDamageSupport: true,
+      requireCompatibleEtbEvidence: true,
+      ...((input.semanticProjection === "causal-v2" || input.semanticProjection === "causal-v3") ? { requireContextualSacrificeEvidence: true } : {}),
+      ...(input.semanticProjection === "causal-v3" ? { requireContextualCastEvidence: true,
+        requireContextualBlinkEvidence: isBlinkContext({ name: anchor.name, raw_oracle: anchorOracle, type_line: anchorType }),
+      } : {}),
+    } : undefined);
 
     candidateLocalEvidenceCount += edges.filter(
       (edge) => edge.from === 1 && edge.to === 1,

@@ -116,6 +116,31 @@ export async function getFormatLegalPredicate(
   return snapshot ? (name) => statusForName(snapshot, name, format) === "legal" : () => false;
 }
 
+/** Evidence of conventional deck domain, not legality in any selected format. */
+export function classifyCandidateDomainC04(
+  record: { type_line?: string | null },
+  statuses: Readonly<Record<string, string>> | undefined,
+): "compatible" | "incompatible" | "unknown" {
+  if (!record.type_line?.trim()) return "unknown";
+  const ordinary = record.type_line.split(/\s*\/\/\s*/).every(face => {
+    const main = face.split(/\s+[\u2014\u2013-]\s+/, 1)[0].trim();
+    return !/\b(?:Token|Emblem|Plane|Phenomenon|Scheme|Vanguard|Conspiracy|Dungeon|Attraction|Contraption)\b/i.test(main) &&
+      /\b(?:Artifact|Battle|Creature|Enchantment|Instant|Land|Planeswalker|Sorcery)\b/i.test(main);
+  });
+  if (!ordinary) return "incompatible";
+  return statuses && Object.values(statuses).some(status => ["legal", "restricted", "banned"].includes(status))
+    ? "compatible" : "unknown";
+}
+
+/** Reuse the validated snapshot loader. A failed source rejects the opt-in request;
+ * no silent legacy fallback and no claim of current format legality. */
+export async function getCandidateDomainPredicateC04(): Promise<(record: { name: string; type_line?: string | null }) => boolean> {
+  const snapshot = await loadSnapshot();
+  return record => {
+    const key = record.name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+    return classifyCandidateDomainC04(record, snapshot.by_name_norm[key]) === "compatible";
+  };
+}
 export async function selectFormatLegalCandidates(
   ranked: readonly DeckContextCandidateScore[],
   format: DeckLegalFormat,

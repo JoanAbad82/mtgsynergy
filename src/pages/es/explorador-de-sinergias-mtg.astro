@@ -3,1066 +3,154 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 ---
 <BaseLayout
   title="Explorador de Sinergias MTG (Beta) — MTGSynergy"
-  description="Explora cartas conectadas mediante ranking semántico, score visible y razones explicables."
+  description="Explora relaciones semánticas entre una o dos cartas con el índice local."
   lang="es"
 >
   <section class="beta-shell">
-    <p class="beta-kicker">Estado: beta informativa</p>
-    <h1>Explorador de Sinergias MTG (Beta)</h1>
-    <p class="lead">
-      Esta beta pública muestra el flujo de interfaz actual del explorador. Hoy trabaja con
-      <strong>cartas conectadas y ordenadas por sinergia explicable</strong> a partir del índice local.
-    </p>
-    <p class="notice">Calcula un ranking semántico explicable sin usar SPS ni centralidad.</p>
-
-    <div class="beta-card">
-      <h2>Entrada beta</h2>
-      <p class="input-hint">
-        La entrada local de una o dos cartas ya está disponible en esta beta pública. Esta shell
-        prepara estado local y no tiene conexión pública al engine.
-      </p>
-      <div class="beta-input-grid" data-cse-beta-entry aria-label="Entrada beta local">
+    <p class="beta-kicker">Beta · Explorador</p>
+    <h1>Explorador de Sinergias MTG</h1>
+    <p class="lead">Introduce una o dos cartas para encontrar hasta ocho candidatas con relaciones detectadas por el motor semántico. Consulta la dirección de cada relación y su texto Oracle.</p>
+    <p class="notice">Puntuación contextual orientativa, sin usar SPS ni centralidad. Compatibilidad semántica; legalidad de formato no verificada. No evalúa rendimiento competitivo ni garantiza que debas añadir una carta.</p>
+    <div class="beta-card" data-cse-beta-entry aria-label="Entrada del explorador">
+      <h2>Cartas de partida</h2>
+      <p class="input-hint">Escribe el nombre de la carta tal como aparece en el índice (en inglés). La segunda carta es opcional.</p>
+      <div class="beta-input-grid">
         <div class="beta-input-field">
-          <label for="cse-beta-seed-1">Carta seed 1</label>
-          <input
-            id="cse-beta-seed-1"
-            type="text"
-            placeholder="Ejemplo: Lightning Bolt"
-            autocomplete="off"
-          />
+          <label for="cse-beta-seed-1">Primera carta</label>
+          <input id="cse-beta-seed-1" type="text" placeholder="Krenko, Mob Boss" autocomplete="off" />
         </div>
         <div class="beta-input-field">
-          <label for="cse-beta-seed-2">Carta seed 2 opcional</label>
-          <input
-            id="cse-beta-seed-2"
-            type="text"
-            placeholder="Ejemplo: Monastery Swiftspear"
-            autocomplete="off"
-          />
-        </div>
-        <div class="beta-action-row">
-          <button
-            id="cse-beta-prepare-btn"
-            class="beta-action-btn"
-            type="button"
-            data-ready="false"
-            aria-disabled="true"
-          >
-            Preparar entrada beta
-          </button>
-          <button id="cse-beta-clear-btn" class="beta-clear-btn" type="button">
-            Limpiar entrada
-          </button>
-        </div>
-        <div id="cse-beta-state" class="beta-state" data-state="idle" aria-live="polite">
-          <p class="beta-state-label">Estado local</p>
-          <p id="cse-beta-message" class="beta-state-message">Introduce al menos una carta seed.</p>
-          <p id="cse-beta-note" class="beta-state-note">
-            Esta beta prepara entrada local y puede mostrar un pool inicial no rankeado desde el
-            índice local.
-          </p>
-          <ul id="cse-beta-seed-summary" class="beta-state-list" hidden>
-            <li><strong>Seed 1 detectada:</strong> <span id="cse-beta-seed-1-summary"></span></li>
-            <li id="cse-beta-seed-2-row" hidden>
-              <strong>Seed 2 detectada:</strong> <span id="cse-beta-seed-2-summary"></span>
-            </li>
-          </ul>
+          <label for="cse-beta-seed-2">Segunda carta (opcional)</label>
+          <input id="cse-beta-seed-2" type="text" placeholder="Impact Tremors" autocomplete="off" />
         </div>
       </div>
-      <p class="input-footnote">
-        Esta entrada beta no ejecuta el motor: solo sincroniza estado local con la vista previa de
-        salida. Muestra un pool inicial de cartas reales ordenadas por sinergia explicable desde el
-        índice local. Calcula ranking, score visible y razones de conexión sin usar SPS ni centralidad. La
-        versión pública seguirá siendo 100% client-side.
-      </p>
+      <div class="beta-action-row">
+        <button id="cse-beta-prepare-btn" class="beta-action-btn" type="button" data-ready="false" disabled>Explorar sinergias</button>
+        <button id="cse-beta-clear-btn" class="beta-clear-btn" type="button">Limpiar</button>
+      </div>
+      <div id="cse-beta-state" class="beta-state" data-state="idle" aria-live="polite">
+        <p id="cse-beta-message" class="beta-state-message">Introduce al menos una carta.</p>
+      </div>
     </div>
-
     <div class="beta-card">
-      <h2>Vista previa de salida</h2>
-      <p>
-        Esta vista previa se sincroniza con las seeds introducidas localmente y mantiene formato de
-        salida pública para <strong>cartas ordenadas por sinergia</strong>.
-      </p>
-      <div id="cse-beta-output-preview" class="beta-output-empty" data-cse-beta-output data-state="empty" aria-live="polite">
-        <p class="beta-output-empty-title">Salida ordenada por sinergia explicable.</p>
-        <p id="cse-beta-output-status" class="beta-output-status">Todavía no hay candidatos generados.</p>
-        <p id="cse-beta-output-note" class="beta-output-note">Todavía no se generan candidatos reales.</p>
-        <ul id="cse-beta-output-seeds" class="beta-output-seeds" hidden>
-          <li><strong>Seed 1 preparada:</strong> <span id="cse-beta-output-seed-1"></span></li>
-          <li id="cse-beta-output-seed-2-row" hidden>
-            <strong>Seed 2 preparada:</strong> <span id="cse-beta-output-seed-2"></span>
-          </li>
-        </ul>
-      </div>
-      <div
-        id="cse-beta-output-contract"
-        class="beta-output-contract"
-        aria-label="Formato de salida futuro"
-      >
-        <p class="beta-output-contract-title">Placeholder no rankeado</p>
-        <p class="beta-output-contract-intro">
-          Formato de salida futuro para la beta pública. Sin candidatos reales.
-        </p>
-        <dl class="beta-output-contract-grid">
-          <dt>Candidato</dt>
-          <dd>Candidato no generado todavía</dd>
-          <dt>Estado</dt>
-          <dd>Placeholder no rankeado</dd>
-          <dt>Motivo</dt>
-          <dd>Pendiente de conexión controlada al contrato de candidatos</dd>
-          <dt>Ranking</dt>
-          <dd>Ranking no disponible</dd>
-          <dt>Score</dt>
-          <dd>Score no disponible</dd>
-          <dt>Explicación causal</dt>
-          <dd>Explicación causal no disponible</dd>
-        </dl>
-      </div>
-      <ul class="beta-output-guardrails">
-        <li>Calcula ranking semántico determinista.</li>
-        <li>Muestra un score explicable por candidato.</li>
-        <li>Muestra razones concretas de conexión.</li>
-      </ul>
-      <div id="cse-beta-real-pool" class="beta-real-pool" data-state="idle" aria-live="polite">
-        <p class="beta-real-pool-title">Cartas conectadas por sinergia explicable</p>
-        <p class="beta-real-pool-subtitle">Resultados ordenados desde el índice local</p>
-        <p class="beta-real-pool-subcopy">Ranking determinista basado en señales semánticas directas.</p>
-        <p id="cse-beta-real-pool-status" class="beta-real-pool-status">
-          No hay candidatos reales disponibles todavía para esta entrada.
-        </p>
+      <h2>Resultados</h2>
+      <div id="cse-beta-real-pool" class="beta-real-pool" data-state="idle" aria-live="polite" aria-busy="false">
+        <p id="cse-beta-real-pool-status" class="beta-real-pool-status">Todavía no se ha ejecutado una consulta.</p>
+        <p id="cse-beta-coverage" class="input-hint" hidden></p>
+        <div id="cse-beta-seed-oracle" hidden></div>
         <ul id="cse-beta-real-pool-list" class="beta-real-pool-list" hidden></ul>
-        <ul class="beta-real-pool-guardrails">
-          <li>No son recomendaciones finales</li>
-          <li>Ranking semántico directo</li>
-          <li>Score explicable</li>
-          <li>Razones visibles de conexión</li>
-          <li>El orden representa fuerza de conexión semántica</li>
-        </ul>
       </div>
+      <p class="input-footnote">Las razones muestran señales detectadas, no una simulación de todas las reglas. Las condiciones, costes, disponibilidad de objetos y el estado de la partida pueden limitar la interacción. La ausencia de resultados no demuestra ausencia de sinergia.</p>
     </div>
-
-    <div class="beta-card">
-      <h2>Qué existe ya internamente</h2>
-      <ul>
-        <li>Resolución de cartas seed.</li>
-        <li>Candidate pool real mínimo desde índice local.</li>
-        <li>Salida <code>candidateOutputs</code> no rankeada.</li>
-        <li>Sin conexión pública al engine desde esta ruta beta.</li>
-      </ul>
-    </div>
-
-    <div class="beta-card">
-      <h2>Qué falta antes de una versión pública completa</h2>
-      <ul>
-        <li>Ranking de candidatos.</li>
-        <li>Scoring.</li>
-        <li>Puentes semánticos causales.</li>
-        <li>Explicación de sinergia.</li>
-        <li>Interfaz interactiva pública.</li>
-      </ul>
-    </div>
-
-    <div class="beta-card">
-      <h2>Próximo paso</h2>
-      <p>
-        Siguiente paso controlado: mejorar el filtrado y conectar señales semánticas más precisas
-        manteniendo una salida ordenada, explicable y todavía iterativa, con ranking, score visible y razones explicables.
-      </p>
-      <p>100% client-side en la evolución pública de esta beta.</p>
-      <p>
-        Mientras tanto, puedes seguir usando el analizador estructural actual:
-        <a href="/es/analizador-de-mazos-mtg/">/es/analizador-de-mazos-mtg/</a>.
-      </p>
-    </div>
+    <p class="input-footnote">Consulta el <a href="/es/analizador-de-mazos-mtg/">analizador de mazos</a> para estudiar el contexto de un mazo completo. El explorador funciona en tu navegador con los datos locales del sitio.</p>
   </section>
 </BaseLayout>
 
-<script is:inline>
-  (() => {
-    const root = document.querySelector("[data-cse-beta-entry]");
-    if (!root) return;
+<script>
+  import { runVisibleExplorer } from "../../components/explorer/visible_explorer_v1";
+  import type { VisibleExplorerResult } from "../../components/explorer/visible_explorer_v1";
 
-    const seed1Input = root.querySelector("#cse-beta-seed-1");
-    const seed2Input = root.querySelector("#cse-beta-seed-2");
-    const prepareButton = root.querySelector("#cse-beta-prepare-btn");
-    const clearButton = root.querySelector("#cse-beta-clear-btn");
-    const statePanel = root.querySelector("#cse-beta-state");
-    const stateMessage = root.querySelector("#cse-beta-message");
-    const stateNote = root.querySelector("#cse-beta-note");
-    const seedSummary = root.querySelector("#cse-beta-seed-summary");
-    const seed1Summary = root.querySelector("#cse-beta-seed-1-summary");
-    const seed2Row = root.querySelector("#cse-beta-seed-2-row");
-    const seed2Summary = root.querySelector("#cse-beta-seed-2-summary");
-    const shell = root.closest(".beta-shell");
-
-    if (!(shell instanceof HTMLElement)) return;
-
-    const outputPreview = shell.querySelector("#cse-beta-output-preview");
-    const outputStatus = shell.querySelector("#cse-beta-output-status");
-    const outputNote = shell.querySelector("#cse-beta-output-note");
-    const outputSeeds = shell.querySelector("#cse-beta-output-seeds");
-    const outputSeed1 = shell.querySelector("#cse-beta-output-seed-1");
-    const outputSeed2Row = shell.querySelector("#cse-beta-output-seed-2-row");
-    const outputSeed2 = shell.querySelector("#cse-beta-output-seed-2");
-    const outputContract = shell.querySelector("#cse-beta-output-contract");
-    const realPool = shell.querySelector("#cse-beta-real-pool");
-    const realPoolStatus = shell.querySelector("#cse-beta-real-pool-status");
-    const realPoolList = shell.querySelector("#cse-beta-real-pool-list");
-
-    if (
-      !(seed1Input instanceof HTMLInputElement) ||
-      !(seed2Input instanceof HTMLInputElement) ||
-      !(prepareButton instanceof HTMLButtonElement) ||
-      !(clearButton instanceof HTMLButtonElement) ||
-      !(statePanel instanceof HTMLElement) ||
-      !(stateMessage instanceof HTMLElement) ||
-      !(stateNote instanceof HTMLElement) ||
-      !(seedSummary instanceof HTMLElement) ||
-      !(seed1Summary instanceof HTMLElement) ||
-      !(seed2Row instanceof HTMLElement) ||
-      !(seed2Summary instanceof HTMLElement) ||
-      !(outputPreview instanceof HTMLElement) ||
-      !(outputStatus instanceof HTMLElement) ||
-      !(outputNote instanceof HTMLElement) ||
-      !(outputSeeds instanceof HTMLElement) ||
-      !(outputSeed1 instanceof HTMLElement) ||
-      !(outputSeed2Row instanceof HTMLElement) ||
-      !(outputSeed2 instanceof HTMLElement) ||
-      !(outputContract instanceof HTMLElement) ||
-      !(realPool instanceof HTMLElement) ||
-      !(realPoolStatus instanceof HTMLElement) ||
-      !(realPoolList instanceof HTMLElement)
-    ) {
-      return;
+  const root = document.querySelector<HTMLElement>("[data-cse-beta-entry]");
+  if (root) {
+    const seed1 = root.querySelector<HTMLInputElement>("#cse-beta-seed-1")!;
+    const seed2 = root.querySelector<HTMLInputElement>("#cse-beta-seed-2")!;
+    const prepare = root.querySelector<HTMLButtonElement>("#cse-beta-prepare-btn")!;
+    const clear = root.querySelector<HTMLButtonElement>("#cse-beta-clear-btn")!;
+    const state = root.querySelector<HTMLElement>("#cse-beta-state")!;
+    const message = root.querySelector<HTMLElement>("#cse-beta-message")!;
+    const pool = document.querySelector<HTMLElement>("#cse-beta-real-pool")!;
+    const status = document.querySelector<HTMLElement>("#cse-beta-real-pool-status")!;
+    const list = document.querySelector<HTMLUListElement>("#cse-beta-real-pool-list")!;
+    const coverage = document.querySelector<HTMLElement>("#cse-beta-coverage")!;
+    const seedOracle = document.querySelector<HTMLElement>("#cse-beta-seed-oracle")!;
+    let generation = 0;
+    const labels: Record<string,string> = {
+      "EVENT:ENTERS_BATTLEFIELD": "Entrada al campo de batalla",
+      "ACTION:EXILE_PERMANENT": "Exilio de permanente",
+      "EVENT:CAST_SPELL": "Lanzamiento de hechizo",
+      "EVENT:SACRIFICE": "Sacrificio",
+      "EVENT:TOKEN_CREATED": "Creación de ficha",
+      "EVENT:CREATURE_DIES": "Muerte de criatura",
+    };
+    const evidence = {high:"alta",medium:"media",limited:"limitada",inconclusive:"no concluyente"};
+    function reset(kind: string, text: string) {
+      pool.dataset.state = kind; pool.setAttribute("aria-busy", String(kind==="loading"));
+      state.dataset.state = kind; message.textContent = text; status.textContent = text;
+      list.replaceChildren(); list.hidden = true; coverage.hidden = true; coverage.textContent = "";
+      seedOracle.replaceChildren(); seedOracle.hidden = true;
+      delete pool.dataset.retrieved; delete pool.dataset.pairs;
     }
-
-    const CANDIDATE_LIMIT = 8;
-    let cardsIndexCache = null;
-    let cardsIndexPromise = null;
-    const STOPWORDS = new Set([
-      "about",
-      "after",
-      "against",
-      "another",
-      "any",
-      "because",
-      "before",
-      "between",
-      "can",
-      "choose",
-      "control",
-      "cost",
-      "could",
-      "damage",
-      "deals",
-      "draw",
-      "each",
-      "from",
-      "have",
-      "into",
-      "its",
-      "may",
-      "one",
-      "only",
-      "other",
-      "target",
-      "that",
-      "their",
-      "them",
-      "then",
-      "this",
-      "those",
-      "until",
-      "when",
-      "with",
-      "your",
-    ]);
-    const PLAYABLE_TYPES = [
-      "artifact",
-      "battle",
-      "creature",
-      "enchantment",
-      "instant",
-      "land",
-      "planeswalker",
-      "sorcery",
-    ];
-    const DAMAGE_SIGNAL_RE = /\bdamage\b/;
-    const DAMAGE_ACTIVE_RE =
-      /\bdeal(?:s)?\s+(?:(?:\d+|x)\s+)?damage\b|\bdamage\s+to\s+(?:any target|target(?:\s+\w+){0,2}|each opponent)\b/;
-    const DIRECT_TARGET_DAMAGE_RE =
-      /\bdeal(?:s)?\s+(?:(?:\d+|x)\s+)?damage\s+to\s+(?:any target|target(?:\s+\w+){0,3})\b/;
-    const SPELL_SIGNAL_RE = /\b(cast|spell|spells|instant|sorcery|copy)\b/;
-    const COMBAT_SIGNAL_RE = /\b(combat|attacks?|blocks?|creature)\b/;
-    const COLOR_SYMBOLS = ["W", "U", "B", "R", "G"];
-    const COUNTER_ACTIVE_RE =
-      /\bcounter(?:s|ed|ing)?\s+(?:target|up to one target|each spell|all spells|that spell|unless)\b|\bcounter target\b|\bcountered unless\b/;
-    const COUNTER_NEGATIVE_RE = /\b(can't|cannot)\s+be\s+countered\b/;
-    const MANA_PRODUCER_RE = /\{t\}\s*:\s*add\b|\badd\s+\{[wubrgc]/;
-    const SIGNAL_TAG_RULES = [
-      { tag: "damage", re: /\b(damage|deals? damage|deals?)\b/ },
-      { tag: "target", re: /\btarget\b/ },
-      { tag: "spell", re: /\b(spell|spells)\b/ },
-      { tag: "cast", re: /\bcast\b/ },
-      { tag: "instant", re: /\binstant\b/ },
-      { tag: "sorcery", re: /\bsorcery\b/ },
-      { tag: "draw", re: /\bdraw\b/ },
-      { tag: "card", re: /\bcards?\b/ },
-      { tag: "discard", re: /\bdiscard\b/ },
-      { tag: "counter", re: /\bcounter(ed|ing|s)?\b/ },
-      { tag: "token", re: /\btoken(s)?\b/ },
-      { tag: "create", re: /\bcreate\b/ },
-      { tag: "graveyard", re: /\bgraveyard\b/ },
-      { tag: "exile", re: /\bexile\b/ },
-      { tag: "sacrifice", re: /\bsacrifice\b/ },
-      { tag: "mana", re: /\bmana\b/ },
-      { tag: "life", re: /\blife|lifelink|life total|gain life\b/ },
-      { tag: "creature", re: /\bcreature(s)?\b/ },
-      { tag: "artifact", re: /\bartifact(s)?\b/ },
-      { tag: "enchantment", re: /\benchantment(s)?\b/ },
-      { tag: "land", re: /\bland(s)?\b/ },
-      { tag: "treasure", re: /\btreasure\b/ },
-      { tag: "food", re: /\bfood\b/ },
-      { tag: "equipment", re: /\bequipment\b/ },
-      { tag: "aura", re: /\baura\b/ },
-      { tag: "protection", re: /\bprotection\b/ },
-      { tag: "elf", re: /\belf\b/ },
-      { tag: "druid", re: /\bdruid\b/ },
-      { tag: "combat", re: /\b(combat|attacks?|blocks?)\b/ },
-    ];
-    const KEYWORD_SIGNAL_TAG_MAP = {
-      affinity: ["artifact"],
-      deathtouch: ["creature", "combat"],
-      defender: ["creature"],
-      "double strike": ["creature", "combat"],
-      enchant: ["enchantment", "aura"],
-      entwine: ["spell", "cast"],
-      equip: ["artifact", "equipment"],
-      firststrike: ["creature", "combat"],
-      "first strike": ["creature", "combat"],
-      flying: ["creature", "combat"],
-      food: ["artifact", "life", "food"],
-      haste: ["creature", "combat"],
-      indestructible: ["protection", "artifact", "resilience"],
-      kicker: ["spell", "cast"],
-      landfall: ["land"],
-      lifelink: ["life", "creature", "combat"],
-      menace: ["creature", "combat"],
-      prowess: ["spell", "cast", "creature"],
-      protection: ["protection", "creature"],
-      reach: ["creature", "combat"],
-      sacrifice: ["sacrifice"],
-      trample: ["creature", "combat"],
-      treasure: ["mana", "artifact", "treasure"],
-      vigilance: ["creature", "combat"],
-    };
-
-    const normalizeName = (value) => {
-      return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-    };
-
-    const isNonEmptyString = (value) => {
-      return typeof value === "string" && value.trim().length > 0;
-    };
-
-    const normalizeKeyword = (value) => {
-      if (!isNonEmptyString(value)) {
-        return "";
-      }
-      return normalizeName(value).replace(/[_-]+/g, " ");
-    };
-
-    const hasUsableOracleText = (record) => {
-      return isNonEmptyString(record?.oracle_text);
-    };
-
-    const toColorIdentitySet = (record) => {
-      const source = Array.isArray(record?.color_identity)
-        ? record.color_identity
-        : Array.isArray(record?.colors)
-          ? record.colors
-          : [];
-      const values = new Set();
-      for (const value of source) {
-        if (!isNonEmptyString(value)) {
-          continue;
-        }
-        const normalized = value.trim().toUpperCase();
-        if (COLOR_SYMBOLS.includes(normalized)) {
-          values.add(normalized);
-        }
-      }
-      return values;
-    };
-
-    const countColorOverlap = (leftSet, rightSet) => {
-      if (!(leftSet instanceof Set) || !(rightSet instanceof Set)) {
-        return 0;
-      }
-      if (leftSet.size === 0 || rightSet.size === 0) {
-        return 0;
-      }
-      let count = 0;
-      for (const value of leftSet) {
-        if (rightSet.has(value)) {
-          count += 1;
-        }
-      }
-      return count;
-    };
-
-    const extractSignalTags = (name, typeLine, oracleText) => {
-      const searchable = [
-        isNonEmptyString(name) ? name.toLowerCase() : "",
-        isNonEmptyString(typeLine) ? typeLine.toLowerCase() : "",
-        isNonEmptyString(oracleText) ? oracleText.toLowerCase() : "",
-      ]
-        .filter(Boolean)
-        .join(" ");
-      const tags = new Set();
-      for (const rule of SIGNAL_TAG_RULES) {
-        if (rule.re.test(searchable)) {
-          tags.add(rule.tag);
-        }
-      }
-      return tags;
-    };
-
-    const countTagOverlap = (leftSet, rightSet) => {
-      if (!(leftSet instanceof Set) || !(rightSet instanceof Set)) {
-        return 0;
-      }
-      if (leftSet.size === 0 || rightSet.size === 0) {
-        return 0;
-      }
-      let count = 0;
-      for (const value of leftSet) {
-        if (rightSet.has(value)) {
-          count += 1;
-        }
-      }
-      return count;
-    };
-
-    const mergeTags = (...tagSets) => {
-      const merged = new Set();
-      for (const tagSet of tagSets) {
-        if (!(tagSet instanceof Set)) {
-          continue;
-        }
-        for (const tag of tagSet) {
-          merged.add(tag);
-        }
-      }
-      return merged;
-    };
-
-    const extractKeywordSignalTags = (record) => {
-      const tags = new Set();
-      if (!Array.isArray(record?.keywords)) {
-        return tags;
-      }
-
-      for (const keyword of record.keywords) {
-        const normalized = normalizeKeyword(keyword);
-        if (!normalized) {
-          continue;
-        }
-        const mappedTags = KEYWORD_SIGNAL_TAG_MAP[normalized];
-        if (!Array.isArray(mappedTags)) {
-          continue;
-        }
-        for (const mappedTag of mappedTags) {
-          tags.add(mappedTag);
-        }
-      }
-      return tags;
-    };
-
-    const tokenize = (value) => {
-      if (!isNonEmptyString(value)) {
-        return [];
-      }
-
-      const parts = value.toLowerCase().match(/[a-z0-9]+/g) ?? [];
-      return parts.filter((token) => token.length >= 4 && !STOPWORDS.has(token) && !/^\d+$/.test(token));
-    };
-
-    const extractPrimaryTypes = (typeLine) => {
-      if (!isNonEmptyString(typeLine)) {
-        return [];
-      }
-
-      const base = typeLine.split("—")[0].split("-")[0].toLowerCase();
-      return PLAYABLE_TYPES.filter((type) => base.includes(type));
-    };
-
-    const buildSeedSignals = (seedName, seedRecord) => {
-      const seedText = isNonEmptyString(seedRecord?.oracle_text)
-        ? seedRecord.oracle_text.toLowerCase()
-        : "";
-      const seedType = isNonEmptyString(seedRecord?.type_line)
-        ? seedRecord.type_line.toLowerCase()
-        : "";
-      const seedTokens = [...tokenize(seedName), ...tokenize(seedText)];
-      const uniqueSeedTokens = [];
-      const seen = new Set();
-      for (const token of seedTokens) {
-        if (seen.has(token)) continue;
-        seen.add(token);
-        uniqueSeedTokens.push(token);
-        if (uniqueSeedTokens.length >= 16) {
-          break;
-        }
-      }
-
-      const primaryTypes = extractPrimaryTypes(seedType);
-      const hasInstantOrSorcerySeed =
-        primaryTypes.includes("instant") || primaryTypes.includes("sorcery");
-      const hasCreatureSeed = primaryTypes.includes("creature");
-      const seedTextTags = extractSignalTags(seedName, seedRecord?.type_line, seedRecord?.oracle_text);
-      const seedKeywordTags = extractKeywordSignalTags(seedRecord);
-      const seedSignalTags = mergeTags(seedTextTags, seedKeywordTags);
-      const hasManaProducerPattern = MANA_PRODUCER_RE.test(seedText);
-      const requiresActiveDamagePattern =
-        seedSignalTags.has("damage") &&
-        /\bdeal(?:s)?\s+(?:(?:\d+|x)\s+)?damage\b|\bdamage\s+to\s+(?:any target|target(?:\s+\w+){0,2}|each opponent)\b/.test(
-          seedText,
-        );
-      const requiresDirectDamageTargetPattern =
-        requiresActiveDamagePattern &&
-        /\bdamage\s+to\s+(?:any target|target(?:\s+\w+){0,3})\b/.test(seedText);
-      const requiresActiveCounterPattern =
-        seedSignalTags.has("counter") &&
-        /\bcounter\s+(?:target|up to one target)\b.*\bspell\b|\bcounter target\b|\bcounter\b.*\bunless\b/.test(
-          seedText,
-        );
-      const requiresManaSignals = hasManaProducerPattern || seedSignalTags.has("mana");
-      const requiresCreatureManaSignals = hasCreatureSeed && requiresManaSignals;
-
-      return {
-        seedTokens: uniqueSeedTokens,
-        primaryTypes,
-        seedColorIdentity: toColorIdentitySet(seedRecord),
-        seedSignalTags,
-        hasInstantOrSorcerySeed,
-        hasCreatureSeed,
-        requiresActiveDamagePattern,
-        requiresDirectDamageTargetPattern,
-        requiresActiveCounterPattern,
-        requiresManaSignals,
-        requiresCreatureManaSignals,
-        expectsDamageSignals: /\b(damage|deals?)\b/.test(seedText),
-        expectsSpellSignals:
-          /\b(cast|spells?|copy)\b/.test(seedText) || hasInstantOrSorcerySeed,
-        expectsCombatSignals: /\bcombat damage\b/.test(seedText) || hasCreatureSeed,
-      };
-    };
-
-    const isLikelyPlayableRecord = (name, record) => {
-      if (!isNonEmptyString(name) || !record || !hasUsableOracleText(record)) {
-        return false;
-      }
-
-      if (isNonEmptyString(record.type_line)) {
-        const primaryTypes = extractPrimaryTypes(record.type_line);
-        if (primaryTypes.length === 0) {
-          return false;
-        }
-      }
-
-      return true;
-    };
-
-    const scoreCandidateMatch = (signals, name, record) => {
-      const text = isNonEmptyString(record?.oracle_text) ? record.oracle_text.toLowerCase() : "";
-      const type = isNonEmptyString(record?.type_line) ? record.type_line.toLowerCase() : "";
-      const searchable = `${normalizeName(name)} ${type} ${text}`;
-
-      let lexicalHits = 0;
-      for (const token of signals.seedTokens) {
-        if (searchable.includes(token)) {
-          lexicalHits += 1;
-        }
-      }
-
-      const candidateTypes = extractPrimaryTypes(record?.type_line);
-      let sharedType = false;
-      for (const seedType of signals.primaryTypes) {
-        if (candidateTypes.includes(seedType)) {
-          sharedType = true;
-          break;
-        }
-      }
-
-      const hasDamageSignal = signals.expectsDamageSignals && DAMAGE_SIGNAL_RE.test(searchable);
-      const hasSpellSignal = signals.expectsSpellSignals && SPELL_SIGNAL_RE.test(searchable);
-      const hasCombatSignal = signals.expectsCombatSignals && COMBAT_SIGNAL_RE.test(searchable);
-      const hasCounterSignal = /\bcounter\b/.test(searchable);
-      const hasActiveCounterPattern = COUNTER_ACTIVE_RE.test(searchable);
-      const hasCounterNegationPattern = COUNTER_NEGATIVE_RE.test(searchable);
-      const hasManaProducerPattern = MANA_PRODUCER_RE.test(searchable);
-      const hasActiveDamagePattern = DAMAGE_ACTIVE_RE.test(searchable);
-      const hasDirectDamageTargetPattern = DIRECT_TARGET_DAMAGE_RE.test(searchable);
-
-      let thematicHits = 0;
-      if (hasDamageSignal && hasActiveDamagePattern) thematicHits += 1;
-      if (hasSpellSignal) thematicHits += 1;
-      if (hasCombatSignal) thematicHits += 1;
-      if (hasCounterSignal && hasActiveCounterPattern) thematicHits += 1;
-      if (signals.requiresManaSignals && hasManaProducerPattern) thematicHits += 1;
-
-      const candidateColorIdentity = toColorIdentitySet(record);
-      const colorOverlap = countColorOverlap(signals.seedColorIdentity, candidateColorIdentity);
-      const candidateTextTags = extractSignalTags(name, record?.type_line, record?.oracle_text);
-      const candidateKeywordTags = extractKeywordSignalTags(record);
-      const candidateTags = mergeTags(candidateTextTags, candidateKeywordTags);
-      const sharedSignalTags = countTagOverlap(signals.seedSignalTags, candidateTags);
-      const candidateHasManaSignal =
-        hasManaProducerPattern ||
-        candidateTags.has("mana") ||
-        candidateTags.has("treasure") ||
-        candidateTags.has("land");
-      const candidateLooksLikeManaCreature =
-        candidateTypes.includes("creature") &&
-        (candidateHasManaSignal || candidateTags.has("elf") || candidateTags.has("druid"));
-
-      if (signals.requiresActiveDamagePattern && !hasActiveDamagePattern) {
-        return null;
-      }
-
-      if (signals.requiresDirectDamageTargetPattern && !hasDirectDamageTargetPattern) {
-        return null;
-      }
-
-      if (signals.requiresActiveCounterPattern) {
-        if (!hasActiveCounterPattern) {
-          return null;
-        }
-        if (hasCounterNegationPattern && !/counter target|counter each spell|countered unless/.test(searchable)) {
-          return null;
-        }
-      }
-
-      if (signals.requiresManaSignals && !candidateHasManaSignal) {
-        return null;
-      }
-
-      if (signals.requiresCreatureManaSignals && !candidateLooksLikeManaCreature) {
-        return null;
-      }
-
-      const hasReasonableSignal =
-        sharedSignalTags >= 1 ||
-        colorOverlap >= 1 ||
-        (sharedType && thematicHits >= 1);
-      const hasStrongFallback =
-        thematicHits >= 2 ||
-        (lexicalHits >= 2 && (sharedType || colorOverlap >= 1 || sharedSignalTags >= 1));
-
-      if (
-        signals.seedSignalTags.size > 0 &&
-        sharedSignalTags === 0 &&
-        colorOverlap === 0 &&
-        thematicHits === 0
-      ) {
-        return null;
-      }
-
-      if (!hasReasonableSignal && !hasStrongFallback) {
-        return null;
-      }
-
-      const counterModePenalty =
-        signals.requiresActiveDamagePattern && hasActiveCounterPattern
-          ? 1
-          : 0;
-
-      return {
-        lexicalHits,
-        thematicHits,
-        sharedType: sharedType ? 1 : 0,
-        sharedSignalTags,
-        colorOverlap,
-        directDamageTarget:
-          signals.requiresActiveDamagePattern && hasDirectDamageTargetPattern ? 1 : 0,
-        counterModePenalty,
-      };
-    };
-
-    const compareCandidateRows = (left, right) => {
-      if (right.match.directDamageTarget !== left.match.directDamageTarget) {
-        return right.match.directDamageTarget - left.match.directDamageTarget;
-      }
-      if (left.match.counterModePenalty !== right.match.counterModePenalty) {
-        return left.match.counterModePenalty - right.match.counterModePenalty;
-      }
-      if (right.match.colorOverlap !== left.match.colorOverlap) {
-        return right.match.colorOverlap - left.match.colorOverlap;
-      }
-      if (right.match.sharedSignalTags !== left.match.sharedSignalTags) {
-        return right.match.sharedSignalTags - left.match.sharedSignalTags;
-      }
-      if (right.match.thematicHits !== left.match.thematicHits) {
-        return right.match.thematicHits - left.match.thematicHits;
-      }
-      if (right.match.lexicalHits !== left.match.lexicalHits) {
-        return right.match.lexicalHits - left.match.lexicalHits;
-      }
-      if (right.match.sharedType !== left.match.sharedType) {
-        return right.match.sharedType - left.match.sharedType;
-      }
-      return left.name.localeCompare(right.name, "es");
-    };
-
-    const decodeCardsIndexPayload = async (bytes) => {
-      const isGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
-      if (!isGzip) {
-        return new TextDecoder("utf-8").decode(bytes);
-      }
-
-      if (typeof DecompressionStream !== "undefined") {
-        const ds = new DecompressionStream("gzip");
-        const stream = new Blob([bytes]).stream().pipeThrough(ds);
-        return new Response(stream).text();
-      }
-
-      throw new Error("No gzip decompressor available in this browser.");
-    };
-
-    const loadCardsIndexLocal = async () => {
-      if (cardsIndexCache) {
-        return cardsIndexCache;
-      }
-      if (cardsIndexPromise) {
-        return cardsIndexPromise;
-      }
-
-      cardsIndexPromise = (async () => {
-        const response = await fetch("/data/cards_index.json.gz");
-        if (!response.ok) {
-          throw new Error(`cards_index unavailable (${response.status}).`);
-        }
-
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        const rawPayload = await decodeCardsIndexPayload(bytes);
-        const payload = JSON.parse(rawPayload);
-        cardsIndexCache = payload;
-        return payload;
-      })();
-
-      return cardsIndexPromise;
-    };
-
-    const resolveCanonicalSeedName = (payload, seedName) => {
-      const trimmedSeed = seedName.trim();
-      if (!trimmedSeed) {
-        return null;
-      }
-
-      if (payload?.by_name?.[trimmedSeed]) {
-        return trimmedSeed;
-      }
-
-      const normalizedSeed = normalizeName(trimmedSeed);
-      const canonicalFromMap = payload?.by_name_norm?.[normalizedSeed];
-      if (canonicalFromMap && payload?.by_name?.[canonicalFromMap]) {
-        return canonicalFromMap;
-      }
-
-      for (const name of Object.keys(payload?.by_name ?? {})) {
-        if (normalizeName(name) === normalizedSeed) {
-          return name;
-        }
-      }
-
-      return null;
-    };
-
-    const collectRealCandidates = (payload, seed1Name, seed2Name) => {
-      const canonicalSeed1 = resolveCanonicalSeedName(payload, seed1Name);
-      const canonicalSeed2 = resolveCanonicalSeedName(payload, seed2Name);
-      if (!canonicalSeed1) {
-        return {
-          foundSeed1: false,
-          candidates: [],
-        };
-      }
-
-      const excludedSeeds = new Set([canonicalSeed1]);
-      if (canonicalSeed2) {
-        excludedSeeds.add(canonicalSeed2);
-      }
-
-      const seedRecord = payload?.by_name?.[canonicalSeed1];
-      if (!seedRecord || !hasUsableOracleText(seedRecord)) {
-        return {
-          foundSeed1: false,
-          candidates: [],
-        };
-      }
-
-      const seedSignals = buildSeedSignals(canonicalSeed1, seedRecord);
-      const candidateRows = [];
-      for (const [name, candidateRecord] of Object.entries(payload?.by_name ?? {})) {
-        if (excludedSeeds.has(name)) {
-          continue;
-        }
-        if (!isLikelyPlayableRecord(name, candidateRecord)) {
-          continue;
-        }
-
-        const match = scoreCandidateMatch(seedSignals, name, candidateRecord);
-        if (!match) {
-          continue;
-        }
-
-        candidateRows.push({ name, record: candidateRecord, match });
-      }
-
-      candidateRows.sort(compareCandidateRows);
-      const buildVisibleReasons = (match) => {
-        const reasons = [];
-        if (match.directDamageTarget > 0) {
-          reasons.push("Conexión directa mediante daño a objetivo.");
-        }
-        if (match.sharedSignalTags > 0) {
-          reasons.push(`Comparte ${match.sharedSignalTags} señal(es) semántica(s) con la carta origen.`);
-        }
-        if (match.thematicHits > 0) {
-          reasons.push(`Presenta ${match.thematicHits} coincidencia(s) temática(s) activa(s).`);
-        }
-        if (match.lexicalHits > 0) {
-          reasons.push(`Comparte ${match.lexicalHits} concepto(s) relevantes del texto Oracle.`);
-        }
-        if (match.colorOverlap > 0) {
-          reasons.push("Comparte identidad de color con la carta origen.");
-        }
-        if (match.sharedType > 0) {
-          reasons.push("Comparte un tipo principal de carta.");
-        }
-        return reasons;
-      };
-
-      const scoreVisibleMatch = (match) => {
-        const rawScore =
-          match.directDamageTarget * 30 +
-          match.sharedSignalTags * 18 +
-          match.thematicHits * 14 +
-          Math.min(match.lexicalHits, 4) * 6 +
-          match.colorOverlap * 5 +
-          match.sharedType * 3 -
-          match.counterModePenalty * 10;
-        return Math.max(1, Math.min(100, rawScore));
-      };
-
-      const candidates = candidateRows
-        .map((row) => ({
-          name: row.name,
-          score: scoreVisibleMatch(row.match),
-          reasons: buildVisibleReasons(row.match),
-        }))
-        .sort(
-          (left, right) =>
-            right.score - left.score ||
-            right.reasons.length - left.reasons.length ||
-            left.name.localeCompare(right.name),
-        )
-        .slice(0, CANDIDATE_LIMIT);
-
-      return {
-        foundSeed1: true,
-        candidates,
-      };
-    };
-
-    const renderRealPoolEmpty = (message) => {
-      realPool.dataset.state = "empty";
-      realPoolStatus.textContent = message;
-      realPoolList.hidden = true;
-      realPoolList.innerHTML = "";
-      outputContract.hidden = false;
-    };
-
-    const renderRealPoolCandidates = (candidates) => {
-      realPool.dataset.state = "ready";
-      realPoolStatus.textContent =
-        "Cartas ordenadas por fuerza de conexión semántica explicable.";
-      realPoolList.hidden = false;
-      realPoolList.innerHTML = "";
-      outputContract.hidden = true;
-
-      for (const candidate of candidates) {
-        const item = document.createElement("li");
-        item.className = "beta-real-pool-ranked-item";
-
-        const header = document.createElement("div");
-        header.className = "beta-real-pool-ranked-header";
-
-        const name = document.createElement("strong");
-        name.textContent = candidate.name;
-
-        const score = document.createElement("span");
-        score.className = "beta-real-pool-score";
-        score.textContent = `Sinergia ${candidate.score}/100`;
-
-        header.append(name, score);
-        item.appendChild(header);
-
-        const reasons = document.createElement("ul");
-        reasons.className = "beta-real-pool-reasons";
-        for (const reason of candidate.reasons) {
-          const reasonItem = document.createElement("li");
-          reasonItem.textContent = reason;
-          reasons.appendChild(reasonItem);
-        }
-        item.appendChild(reasons);
-        realPoolList.appendChild(item);
-      }
-    };
-
-    const readSeeds = () => {
-      return {
-        seed1: seed1Input.value.trim(),
-        seed2: seed2Input.value.trim(),
-      };
-    };
-
-    const syncPrepareButton = () => {
-      const { seed1 } = readSeeds();
-      const isReady = seed1.length > 0;
-      prepareButton.dataset.ready = isReady ? "true" : "false";
-      prepareButton.setAttribute("aria-disabled", isReady ? "false" : "true");
-    };
-
-    const setState = (message, seed1, seed2) => {
-      stateMessage.textContent = message;
-      stateNote.textContent =
-        "Esta beta pública mantiene guardrails de transparencia y muestra ranking, score y razones explicables.";
-
-      if (!seed1) {
-        statePanel.dataset.state = "warning";
-        seedSummary.hidden = true;
-        seed1Summary.textContent = "";
-        seed2Summary.textContent = "";
-        seed2Row.hidden = true;
+    function sync() {
+      prepare.disabled = !seed1.value.trim();
+      prepare.dataset.ready = String(!prepare.disabled);
+    }
+    function oracleBlock(name: string, text: string) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "Texto Oracle: "+name;
+      const body = document.createElement("p"); body.className="beta-oracle";
+      body.textContent = text || "Texto Oracle no disponible.";
+      details.append(summary,body); return details;
+    }
+    function render(result: VisibleExplorerResult) {
+      if (result.status==="unknown") {
+        reset("unknown","No se han podido resolver todas las cartas introducidas. Revisa los nombres y los datos disponibles.");
+        status.textContent += " "+result.messages.join(" ");
         return;
       }
-
-      statePanel.dataset.state = "ready";
-      seedSummary.hidden = false;
-      seed1Summary.textContent = seed1;
-
-      if (seed2) {
-        seed2Summary.textContent = seed2;
-        seed2Row.hidden = false;
-      } else {
-        seed2Summary.textContent = "";
-        seed2Row.hidden = true;
-      }
-    };
-
-    const setOutputState = (state, seed1, seed2) => {
-      if (state === "warning") {
-        outputPreview.dataset.state = "warning";
-        outputStatus.textContent = "Introduce al menos una carta seed.";
-        outputNote.textContent = "Todavía no se generan candidatos reales.";
-        outputSeeds.hidden = true;
-        outputSeed1.textContent = "";
-        outputSeed2.textContent = "";
-        outputSeed2Row.hidden = true;
-        return;
-      }
-
-      if (state === "prepared") {
-        outputPreview.dataset.state = "prepared";
-        outputStatus.textContent = "Entrada preparada localmente.";
-        outputNote.textContent =
-          "Vista previa sincronizada con seeds locales. Ranking semántico directo con score y razones visibles.";
-        outputSeeds.hidden = false;
-        outputSeed1.textContent = seed1;
-
-        if (seed2) {
-          outputSeed2.textContent = seed2;
-          outputSeed2Row.hidden = false;
-        } else {
-          outputSeed2.textContent = "";
-          outputSeed2Row.hidden = true;
+      const text = result.status==="ready" ? result.rows.length+" candidatas con relaciones detectadas."
+        : result.status==="partial" ? "No hay resultados concluyentes: faltan datos o evidencia."
+        : "No se han detectado relaciones en las candidatas evaluadas.";
+      reset(result.status,text);
+      pool.dataset.retrieved = String(result.retrieved); pool.dataset.pairs = String(result.pairs);
+      coverage.textContent = "Cartas de partida: "+result.resolved.join(" · ")+" | "+result.retrieved+" candidatas recuperadas · "+result.pairs+" pares evaluados."
+        +(result.messages.length ? " "+result.messages.join(" ") : "");
+      coverage.hidden = false;
+      for(const row of result.seedOracle) seedOracle.append(oracleBlock(row.name,row.text));
+      seedOracle.hidden = !result.seedOracle.length;
+      for (const candidate of result.rows) {
+        const item = document.createElement("li"); item.className="beta-real-pool-ranked-item";
+        item.dataset.candidate = candidate.name;
+        const header = document.createElement("div"); header.className="beta-real-pool-ranked-header";
+        const name = document.createElement("strong"); name.textContent=candidate.name;
+        const score = document.createElement("span"); score.className="beta-real-pool-score";
+        score.dataset.score=String(candidate.score); score.textContent="Puntuación contextual "+candidate.score+"/100";
+        header.append(name,score); item.append(header);
+        const info=document.createElement("p"); info.className="input-hint";
+        info.textContent=candidate.typeLine+" · Evidencia "+evidence[candidate.evidence]; item.append(info);
+        const reasons=document.createElement("ul"); reasons.className="beta-real-pool-reasons";
+        for(const reason of candidate.reasons) {
+          const li=document.createElement("li");
+          li.setAttribute("data-reason-key",String(reason.key));
+          li.dataset.from=reason.from; li.dataset.to=reason.to; li.dataset.weight=String(reason.weight);
+          li.textContent=reason.from+" → "+reason.to+": "+(labels[reason.label]??"Señal "+reason.label)+" (peso "+reason.weight+").";
+          reasons.append(li);
         }
-        return;
+        item.append(reasons,oracleBlock(candidate.name,candidate.oracleText)); list.append(item);
       }
-
-      outputPreview.dataset.state = "empty";
-      outputStatus.textContent = "Todavía no hay candidatos generados.";
-      outputNote.textContent = "Todavía no se generan candidatos reales.";
-      outputSeeds.hidden = true;
-      outputSeed1.textContent = "";
-      outputSeed2.textContent = "";
-      outputSeed2Row.hidden = true;
-    };
-
-    const prepareEntry = () => {
-      const { seed1, seed2 } = readSeeds();
-
-      if (!seed1) {
-        setState("Introduce al menos una carta seed.", "", "");
-        setOutputState("warning", "", "");
-        renderRealPoolEmpty("No hay candidatos reales disponibles todavía para esta entrada.");
-        return;
+      list.hidden=!result.rows.length;
+    }
+    async function explore() {
+      const id=++generation;
+      const first=seed1.value.trim(), second=seed2.value.trim();
+      if(!first){reset("idle","Introduce al menos una carta.");return;}
+      reset("loading","Analizando relaciones con el índice local…");
+      try {
+        const result=await runVisibleExplorer(second?[first,second]:[first]);
+        if(id===generation)render(result);
+      } catch {
+        if(id===generation)reset("error","No se ha podido completar la consulta. Comprueba la disponibilidad del índice local y vuelve a intentarlo.");
       }
-
-      setState("Entrada preparada localmente.", seed1, seed2);
-      setOutputState("prepared", seed1, seed2);
-
-      loadCardsIndexLocal()
-        .then((payload) => {
-          const result = collectRealCandidates(payload, seed1, seed2);
-          if (!result.foundSeed1) {
-            renderRealPoolEmpty("No se ha encontrado una carta seed real en el índice local.");
-            return;
-          }
-
-          if (result.candidates.length === 0) {
-            renderRealPoolEmpty("No hay candidatos reales disponibles todavía para esta entrada.");
-            return;
-          }
-
-          renderRealPoolCandidates(result.candidates);
-        })
-        .catch(() => {
-          renderRealPoolEmpty("No hay candidatos reales disponibles todavía para esta entrada.");
-        });
-    };
-
-    const handleEnter = (event) => {
-      if (event.key !== "Enter") return;
-      event.preventDefault();
-      prepareEntry();
-    };
-
-    seed1Input.addEventListener("input", syncPrepareButton);
-    seed2Input.addEventListener("input", syncPrepareButton);
-    seed1Input.addEventListener("keydown", handleEnter);
-    seed2Input.addEventListener("keydown", handleEnter);
-
-    prepareButton.addEventListener("click", () => {
-      prepareEntry();
-    });
-
-    clearButton.addEventListener("click", () => {
-      seed1Input.value = "";
-      seed2Input.value = "";
-      syncPrepareButton();
-      setState("Introduce al menos una carta seed.", "", "");
-      setOutputState("empty", "", "");
-      renderRealPoolEmpty("No hay candidatos reales disponibles todavía para esta entrada.");
-      seed1Input.focus();
-    });
-
-    syncPrepareButton();
-    setOutputState("empty", "", "");
-    renderRealPoolEmpty("No hay candidatos reales disponibles todavía para esta entrada.");
-  })();
+    }
+    function changed(){generation++;sync();reset("idle","Entrada modificada. Ejecuta una nueva consulta.");}
+    for(const input of [seed1,seed2]){
+      input.addEventListener("input",changed);
+      input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();void explore();}});
+    }
+    prepare.addEventListener("click",()=>void explore());
+    clear.addEventListener("click",()=>{generation++;seed1.value="";seed2.value="";sync();reset("idle","Introduce al menos una carta.");seed1.focus();});
+    sync();
+  }
 </script>
 
 <style>
@@ -1482,4 +570,23 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     text-decoration: underline;
     text-underline-offset: 2px;
   }
+
+  .beta-oracle { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+  .beta-real-pool-ranked-item { min-width: 0; overflow-wrap: anywhere; }
+  .beta-real-pool-ranked-header { flex-wrap: wrap; }
+  .beta-shell [hidden] { display: none !important; }
+  details { margin: 6px 0; }
+  summary { cursor: pointer; color: #334155; font-size: 14px; }
+  /* Dynamic DOM children do not receive Astro scope attributes. Scope the
+     global selectors through this page-owned static container. */
+  .beta-shell :global(.beta-real-pool-list) { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 12px; }
+  .beta-shell :global(.beta-real-pool-ranked-item) { display: block; min-width: 0; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; overflow-wrap: anywhere; }
+  .beta-shell :global(.beta-real-pool-ranked-header) { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+  .beta-shell :global(.beta-real-pool-score) { display: inline-block; flex: 0 0 auto; border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; border-radius: 6px; padding: 3px 7px; font-size: 13px; font-weight: 600; }
+  .beta-shell :global(.beta-real-pool-reasons) { padding-left: 18px; margin: 8px 0; display: grid; gap: 5px; font-size: 14px; }
+  .beta-shell :global(.beta-oracle) { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; margin: 6px 0 0; }
+  .beta-shell :global(details) { margin: 6px 0; }
+  .beta-shell :global(summary) { cursor: pointer; color: #334155; font-size: 14px; }
+  .beta-shell :global([hidden]) { display: none !important; }
+  @media (max-width: 480px) { .beta-shell :global(.beta-real-pool-ranked-header) { flex-direction: column; } }
 </style>

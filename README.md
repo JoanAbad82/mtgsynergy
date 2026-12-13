@@ -293,3 +293,7 @@ Magic: The Gathering card text, images, artwork, trademarks, Scryfall-derived
 card data, and other third-party materials are **not** relicensed under
 Apache-2.0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for scope and
 attribution details.
+
+## Website illustration (Canva AI)
+
+The flattened conceptual illustration at [public/assets/f07/mtg-connections.webp](public/assets/f07/mtg-connections.webp) is excluded from Apache-2.0. See its [asset-specific notice](public/assets/f07/CANVA-ASSET-NOTICE.txt). No additional license is granted. All other notices remain unchanged.

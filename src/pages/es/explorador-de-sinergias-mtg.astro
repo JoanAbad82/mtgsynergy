@@ -12,6 +12,10 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     <h1>Explorador de Sinergias MTG</h1>
     <p class="lead">Introduce una o dos cartas para encontrar hasta ocho candidatas con relaciones detectadas por el motor semántico. Consulta la dirección de cada relación y su texto Oracle.</p>
     <nav class="tool-switch" aria-label="Herramientas MTGSynergy"><a href="/es/analizador-de-mazos-mtg/">Analizador</a><a href="/es/explorador-de-sinergias-mtg/" aria-current="page">Explorador beta</a></nav>
+      <figure class="workspace-art">
+        <img src="/assets/f07/mtg-connections.webp" width="960" height="540" alt="" decoding="async" />
+        <figcaption>Ilustración conceptual · Canva IA</figcaption>
+      </figure>
     </div>
     <p class="notice">Puntuación contextual orientativa, sin usar SPS ni centralidad. Compatibilidad semántica; legalidad de formato no verificada. No evalúa rendimiento competitivo ni garantiza que debas añadir una carta.</p>
     <div class="beta-card" data-cse-beta-entry aria-label="Entrada del explorador">
@@ -654,5 +658,83 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   body .beta-shell .tool-hero .tool-switch {grid-column:2;grid-row:1/4;margin:0;}
  }
  @media(max-width:720px){body .beta-shell .beta-real-pool .beta-real-pool-ranked-item {padding:10px;}}
+}
+</style>
+
+<style is:global>
+@media screen {
+ body .analyzer-theme .analyzer-hero.analyzer-hero,body .beta-shell .tool-hero.tool-hero {background:#101e2c;border-radius:16px;padding:24px;position:relative;overflow:hidden;}
+ .workspace-art {margin:0;min-width:0;}
+ .workspace-art img {display:block;width:100%;height:auto;border-radius:9px;border:1px solid #456477;}
+ .workspace-art figcaption {color:#d5e5ea;font-size:11px;line-height:1.4;margin-top:5px;text-align:right;}
+ body .analyzer-theme .analyzer-hero .tool-switch,body .beta-shell .tool-hero .tool-switch {align-self:start;margin-top:10px;}
+ body .analyzer-theme .analyzer-hero .tool-switch a,body .beta-shell .tool-hero .tool-switch a {min-height:44px;}
+ @media(min-width:1000px){
+  body .analyzer-theme .analyzer-hero.analyzer-hero,body .beta-shell .tool-hero.tool-hero {display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,27%);gap:5px 26px;align-items:center;}
+  body .analyzer-theme .analyzer-hero .tool-switch,body .beta-shell .tool-hero .tool-switch {grid-column:1;grid-row:4;}
+  body .analyzer-theme .analyzer-hero .workspace-art,body .beta-shell .tool-hero .workspace-art {grid-column:2;grid-row:1/5;align-self:center;}
+ }
+ @media(max-width:999px){.workspace-art{display:none!important;}}
+ @media(max-width:720px){
+  body .analyzer-theme .analyzer-hero.analyzer-hero,body .beta-shell .tool-hero.tool-hero {padding:14px;}
+ }
+}
+@media print {.workspace-art{display:none!important}}
+
+@media screen {
+ body .beta-shell.beta-shell {background:#e8eff2;border-color:#c3d3de;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;}
+ body .beta-shell > * {grid-column:1/-1;min-width:0;}
+ body .beta-shell .tool-hero.tool-hero {border-left-color:#e8ad50;}
+ body .beta-shell > .notice {margin:0;padding:12px 16px;border-left:4px solid #9a5c14;background:#fff4e3;}
+ body .beta-shell > .beta-card {min-width:0;border:1px solid #9aafbe;border-top:4px solid #456477;padding:18px;}
+ body .beta-shell > .beta-card[data-cse-beta-entry] {border-top-color:#9a5c14;}
+ body .beta-shell > .beta-card h2 {font-size:23px;margin-bottom:10px;}
+ body .beta-shell .beta-input-field input {background:#f5f8fa;min-width:0;width:100%;}
+ body .beta-shell .beta-action-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;}
+ body .beta-shell .beta-action-btn,body .beta-shell .beta-clear-btn {min-width:44px;min-height:46px;}
+ body .beta-shell .beta-real-pool[data-state="idle"] {padding:24px;background:#f5f8fa;border:1px solid #aebfc8;min-height:160px;}
+ body .beta-shell .beta-real-pool[data-state="idle"]::before {content:"";display:block;width:76px;height:44px;margin:2px 0 16px;border:2px solid #9aafbe;border-radius:8px;background:linear-gradient(90deg,transparent 47%,#9aafbe 47%,#9aafbe 51%,transparent 51%);box-shadow:8px -6px 0 -2px #f5f8fa,8px -6px 0 0 #9aafbe;}
+ body .beta-shell .beta-real-pool[data-state="ready"] {background:#edf5f2;border-color:#9abcb5;padding:12px;}
+ body .beta-shell .beta-real-pool .beta-real-pool-ranked-item {background:#fff;border:1px solid #b5c8cf;border-top:3px solid #9a5c14;border-left:1px solid #b5c8cf;border-radius:9px;min-width:0;padding:14px;}
+ body .beta-shell .beta-real-pool .beta-real-pool-ranked-header {display:flex;flex-wrap:wrap;gap:8px;}
+ body .beta-shell .beta-real-pool .beta-real-pool-score {border-radius:5px;background:#edf3f6;color:#243f52;border-color:#adbfcb;}
+ body .beta-shell .beta-real-pool .beta-real-pool-reasons {background:#f4f7f8;padding:10px 10px 10px 26px;border-radius:6px;}
+ body .beta-shell .beta-real-pool .beta-real-pool-ranked-item summary {border-top:1px solid #d5dfe6;margin-top:8px;padding-top:8px;}
+ @media(min-width:1000px){
+  body .beta-shell.beta-shell {grid-template-columns:minmax(0,320px) minmax(0,1fr);}
+  body .beta-shell > .beta-card[data-cse-beta-entry] {grid-column:1;grid-row:3;align-self:start;}
+  body .beta-shell > .beta-card:not([data-cse-beta-entry]) {grid-column:2;grid-row:3;}
+  body .beta-shell .beta-input-grid {grid-template-columns:minmax(0,1fr);}
+  body .beta-shell .beta-action-row {grid-template-columns:minmax(0,1fr);}
+  body .beta-shell .beta-real-pool-list {grid-template-columns:minmax(0,1fr);}
+ }
+ @media(min-width:1300px){body .beta-shell .beta-real-pool-list {grid-template-columns:repeat(2,minmax(0,1fr));}}
+ @media(max-width:720px){
+  body .beta-shell.beta-shell {gap:12px;}
+  body .beta-shell > .beta-card {padding:12px;}
+  body .beta-shell > .notice {padding:10px 12px;}
+  body .beta-shell .beta-real-pool[data-state="ready"] {padding:8px;}
+  body .beta-shell .beta-real-pool .beta-real-pool-ranked-item {padding:10px;}
+ }
+}
+</style>
+
+<style is:global>
+@media screen and (min-width:1000px){
+ body .analyzer-theme .analyzer-hero.analyzer-hero,body .beta-shell .tool-hero.tool-hero {grid-template-columns:minmax(0,1fr) 224px;gap:3px 20px;padding:16px 20px;}
+ body .analyzer-theme .analyzer-hero.analyzer-hero h1,body .beta-shell .tool-hero.tool-hero h1 {font-size:clamp(28px,3vw,38px);margin-bottom:4px;}
+ body .analyzer-theme .analyzer-hero .tool-switch,body .beta-shell .tool-hero .tool-switch {margin-top:5px;}
+}
+@media screen and (max-width:720px){
+ body .analyzer-theme .analyzer-hero.analyzer-hero,body .beta-shell .tool-hero.tool-hero {padding:12px;}
+ body .analyzer-theme .analyzer-hero .tool-switch,body .beta-shell .tool-hero .tool-switch {margin-top:6px;}
+}
+
+@media screen and (min-width:1000px) and (max-width:1199px){
+ body .beta-shell.beta-shell {grid-template-columns:minmax(0,1fr);}
+ body .beta-shell > .beta-card[data-cse-beta-entry],body .beta-shell > .beta-card:not([data-cse-beta-entry]) {grid-column:1;grid-row:auto;}
+ body .beta-shell .beta-input-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+ body .beta-shell .beta-action-row {grid-template-columns:minmax(0,1fr) auto;}
+ body .beta-shell .beta-real-pool-list {grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 </style>

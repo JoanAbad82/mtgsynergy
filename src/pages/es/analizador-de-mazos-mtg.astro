@@ -14,10 +14,12 @@ import { gitShaFull } from "../../lib/buildMeta";
   <Fragment set:html={`<!-- git: ${gitShaFull} -->`} />
   <div class="analyzer-theme">
     <section class="analyzer-hero">
+      <p class="tool-kicker">Herramientas · Análisis estructural</p>
       <h1>Analizador de mazos MTG</h1>
       <p class="muted">
         Herramienta estructural para MTG Arena. Sin servidor, sin cuentas, 100% local.
       </p>
+      <nav class="tool-switch" aria-label="Herramientas MTGSynergy"><a href="/es/analizador-de-mazos-mtg/" aria-current="page">Analizador</a><a href="/es/explorador-de-sinergias-mtg/">Explorador beta</a></nav>
     </section>
 
     <AnalyzerApp client:load buildSha={gitShaFull} />
@@ -2499,4 +2501,92 @@ import { gitShaFull } from "../../lib/buildMeta";
       box-shadow: none !important;
     }
   }
+</style>
+
+<style is:global>
+@media screen {
+  body:has(.analyzer-theme,.beta-shell) .site-header-inner {min-height:62px;}
+  body:has(.analyzer-theme,.beta-shell) .site-brand {display:inline-flex;align-items:center;min-height:44px;}
+  body:has(.analyzer-theme,.beta-shell) .site-brand::before {content:"";width:17px;height:21px;border:2px solid #16766c;border-radius:3px;transform:rotate(-13deg);box-shadow:5px 3px 0 -2px #f7f9fc,5px 3px 0 0 #9a5c14;margin-right:12px;flex:none;}
+  body:has(.analyzer-theme,.beta-shell) .site-nav-link {min-height:44px;}
+  body:has(.analyzer-theme,.beta-shell) .site-nav-link:focus-visible,body:has(.analyzer-theme,.beta-shell) .site-brand:focus-visible {outline:3px solid #175dab;outline-offset:2px;}
+  .analyzer-theme .tool-switch,.beta-shell .tool-switch {display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+  .analyzer-theme .tool-switch a,.beta-shell .tool-switch a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border:1px solid #8da7b7;border-radius:8px;color:#e5f1f5;background:#182b3c;font-size:13px;font-weight:650;line-height:1.35;text-decoration:none;}
+  .analyzer-theme .tool-switch a[aria-current="page"],.beta-shell .tool-switch a[aria-current="page"] {background:#83e3d3;color:#102b29;border-color:#83e3d3;}
+  .analyzer-theme .tool-switch a:hover,.beta-shell .tool-switch a:hover {text-decoration:underline;}
+  .analyzer-theme .tool-switch a:focus-visible,.beta-shell .tool-switch a:focus-visible {outline:3px solid #f4c572;outline-offset:3px;}
+  .analyzer-theme .tool-kicker,.beta-shell .tool-kicker {margin:0 0 6px;color:#9cddd4;letter-spacing:.1em;text-transform:uppercase;font-size:12px;font-weight:700;line-height:1.4;}
+  @media(max-width:720px){
+    body:has(.analyzer-theme,.beta-shell) .site-header-inner {flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:4px 0;gap:6px;}
+    body:has(.analyzer-theme,.beta-shell) .site-main .wrap {padding-top:12px;}
+  }
+}
+@media print {.tool-switch,.tool-kicker{display:none!important}}
+
+@media screen {
+ .analyzer-theme {background:#f7f9fa;border:1px solid #d5dfe6;margin-top:0;padding:clamp(12px,1.8vw,26px);border-radius:16px;box-shadow:none;}
+ .analyzer-theme .analyzer-hero {background:#101e2c;border:1px solid #28465a;border-left:4px solid #72dfce;border-radius:12px;padding:clamp(16px,2vw,28px);margin:0 0 14px;}
+ .analyzer-theme .analyzer-hero h1 {color:#f2f7fa;font-size:clamp(26px,3.8vw,42px);line-height:1.12;text-wrap:pretty;margin:0 0 8px;text-shadow:none;}
+ .analyzer-theme .analyzer-hero .muted {color:#d5e5ea;line-height:1.55;font-size:15px;}
+ .analyzer-theme .analyzer {gap:12px;margin-top:0;}
+ .analyzer-theme .analyzer .panel {margin:0;padding:clamp(14px,1.5vw,22px);border:1px solid #ccd9e1;box-shadow:0 2px 6px #152b3910;border-radius:12px;}
+ .analyzer-theme .analyzer .panel h2 {color:#172e42;line-height:1.25;}
+ .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] {padding:12px 16px;background:#fff;border:1px solid #ccd9e1;border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start;gap:6px 20px;min-width:0;}
+ .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] h2 {font-size:18px;line-height:1.35;margin:0;grid-column:1;grid-row:1;color:#172e42;}
+ .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] label {display:grid;grid-column:2;grid-row:1/3;gap:4px;font-size:13px;font-weight:650;color:#354555;}
+ .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] textarea {width:100%;box-sizing:border-box;min-height:74px;padding:9px 10px;border:1px solid #8ca4b4;border-radius:8px;resize:vertical;font:13px/1.45 ui-monospace,monospace;color:#172e42;background:#f9fbfc;}
+ .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] textarea:focus-visible {outline:3px solid #175dab;outline-offset:2px;}
+ .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] > p {grid-column:1;grid-row:2;margin:0;color:#475467;font-size:13px;line-height:1.5;}
+ .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] > [data-testid="semantic-comparison-result"] {grid-column:1/-1;}
+ .analyzer-theme .analyzer .analyzer-input-panel {border-top:3px solid #16766c;}
+ .analyzer-theme .analyzer .analyzer-input-panel .deck-textarea {border-color:#8ca4b4;background:#fcfdfe;min-height:220px;}
+ .analyzer-theme .analyzer .analyzer-primary-action,
+ .analyzer-theme .analyzer .panel:first-of-type button.analyzer-primary-action:not(.link-button):first-of-type {min-height:46px;color:#fff;background:#145f56;border-color:#145f56;box-shadow:none;}
+ .analyzer-theme .analyzer .analyzer-primary-action:hover:not(:disabled),
+ .analyzer-theme .analyzer .panel:first-of-type button.analyzer-primary-action:not(.link-button):first-of-type:hover {background:#104e47;border-color:#104e47;filter:none;}
+ .analyzer-theme .analyzer .analyzer-primary-action:focus-visible {outline:3px solid #175dab;outline-offset:3px;}
+ .analyzer-theme .analyzer .quick-results-panel {border-top:3px solid #16766c;}
+ .analyzer-theme .analyzer .quick-results-panel .quick-kpi-card {border-color:#cddde0;background:#f5faf9;border-radius:10px;padding:14px;box-shadow:none;}
+ .analyzer-theme .analyzer .quick-results-panel .quick-kpi-label {color:#425a65;font-weight:650;}
+ .analyzer-theme .analyzer .quick-results-panel .quick-kpi-value {color:#145f56;font-variant-numeric:tabular-nums;}
+ .analyzer-theme .analyzer .quick-results-panel .quick-kpi-value-roles {color:#172e42;}
+ @media(max-width:720px){
+  .analyzer-theme {padding:10px;}
+  .analyzer-theme .analyzer-hero {padding:14px;margin-bottom:12px;}
+  .analyzer-theme .analyzer-hero .muted {font-size:14px;}
+  .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] {display:block;padding:12px;}
+  .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] h2 {font-size:16px;margin-bottom:6px;}
+  .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] textarea {min-height:58px;}
+  .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] > p {margin-top:7px;}
+  .analyzer-theme .analyzer .analyzer-input-panel .deck-textarea {min-height:180px;}
+  .analyzer-theme .analyzer .quick-results-panel .quick-kpi-grid {grid-template-columns:minmax(0,1fr);gap:10px;}
+ }
+}
+/* Match Astro's scoped selector specificity, without changing its original print rules. */
+@media screen {
+ body .analyzer-theme.analyzer-theme {margin-top:0;padding:clamp(10px,1.2vw,18px);background:#f7f9fa;box-shadow:none;}
+ body .analyzer-theme .analyzer-hero.analyzer-hero {padding:16px;margin:0 0 12px;}
+ body .analyzer-theme .analyzer-hero.analyzer-hero h1 {color:#f2f7fa;font-size:clamp(26px,3.2vw,40px);margin:0 0 6px;line-height:1.12;text-shadow:none;}
+ body .analyzer-theme .analyzer-hero.analyzer-hero .muted {color:#d5e5ea;font-size:14px;line-height:1.5;margin:0;}
+ body .analyzer-theme .analyzer .analyzer-input-panel {padding:14px;}
+ body .analyzer-theme .analyzer .analyzer-input-panel .deck-input-shell {gap:8px;margin-top:6px;}
+ body .analyzer-theme .analyzer .analyzer-input-panel .deck-textarea {min-height:200px;}
+ @media(min-width:900px){
+  body .analyzer-theme .analyzer-hero.analyzer-hero {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;}
+  body .analyzer-theme .analyzer-hero .tool-kicker {grid-column:1;grid-row:1;}
+  body .analyzer-theme .analyzer-hero h1 {grid-column:1;grid-row:2;}
+  body .analyzer-theme .analyzer-hero .muted {grid-column:1;grid-row:3;}
+  body .analyzer-theme .analyzer-hero .tool-switch {grid-column:2;grid-row:1/4;margin:0;}
+ }
+ @media(max-width:720px){
+  body .analyzer-theme.analyzer-theme {padding:8px;}
+  body .analyzer-theme .analyzer-hero.analyzer-hero {padding:12px;}
+  body .analyzer-theme .analyzer-hero.analyzer-hero h1 {font-size:clamp(23px,6.8vw,28px);}
+  body .analyzer-theme .analyzer-hero .tool-kicker {display:none;}
+  body .analyzer-theme .analyzer-hero .tool-switch {margin-top:8px;}
+  body .analyzer-theme .analyzer section[aria-label="Semantic deck comparison"] {padding:10px;}
+  body .analyzer-theme .analyzer .analyzer-input-panel {padding:12px;}
+  body .analyzer-theme .analyzer .analyzer-input-panel .deck-textarea {min-height:176px;}
+ }
+}
 </style>

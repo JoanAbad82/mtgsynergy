@@ -7,9 +7,12 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   lang="es"
 >
   <section class="beta-shell">
-    <p class="beta-kicker">Beta · Explorador</p>
+    <div class="tool-hero">
+    <p class="tool-kicker">Herramientas · Beta · Explorador</p>
     <h1>Explorador de Sinergias MTG</h1>
     <p class="lead">Introduce una o dos cartas para encontrar hasta ocho candidatas con relaciones detectadas por el motor semántico. Consulta la dirección de cada relación y su texto Oracle.</p>
+    <nav class="tool-switch" aria-label="Herramientas MTGSynergy"><a href="/es/analizador-de-mazos-mtg/">Analizador</a><a href="/es/explorador-de-sinergias-mtg/" aria-current="page">Explorador beta</a></nav>
+    </div>
     <p class="notice">Puntuación contextual orientativa, sin usar SPS ni centralidad. Compatibilidad semántica; legalidad de formato no verificada. No evalúa rendimiento competitivo ni garantiza que debas añadir una carta.</p>
     <div class="beta-card" data-cse-beta-entry aria-label="Entrada del explorador">
       <h2>Cartas de partida</h2>
@@ -589,4 +592,67 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   .beta-shell :global(summary) { cursor: pointer; color: #334155; font-size: 14px; }
   .beta-shell :global([hidden]) { display: none !important; }
   @media (max-width: 480px) { .beta-shell :global(.beta-real-pool-ranked-header) { flex-direction: column; } }
+</style>
+
+<style is:global>
+@media screen {
+  body:has(.analyzer-theme,.beta-shell) .site-header-inner {min-height:62px;}
+  body:has(.analyzer-theme,.beta-shell) .site-brand {display:inline-flex;align-items:center;min-height:44px;}
+  body:has(.analyzer-theme,.beta-shell) .site-brand::before {content:"";width:17px;height:21px;border:2px solid #16766c;border-radius:3px;transform:rotate(-13deg);box-shadow:5px 3px 0 -2px #f7f9fc,5px 3px 0 0 #9a5c14;margin-right:12px;flex:none;}
+  body:has(.analyzer-theme,.beta-shell) .site-nav-link {min-height:44px;}
+  body:has(.analyzer-theme,.beta-shell) .site-nav-link:focus-visible,body:has(.analyzer-theme,.beta-shell) .site-brand:focus-visible {outline:3px solid #175dab;outline-offset:2px;}
+  .analyzer-theme .tool-switch,.beta-shell .tool-switch {display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+  .analyzer-theme .tool-switch a,.beta-shell .tool-switch a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border:1px solid #8da7b7;border-radius:8px;color:#e5f1f5;background:#182b3c;font-size:13px;font-weight:650;line-height:1.35;text-decoration:none;}
+  .analyzer-theme .tool-switch a[aria-current="page"],.beta-shell .tool-switch a[aria-current="page"] {background:#83e3d3;color:#102b29;border-color:#83e3d3;}
+  .analyzer-theme .tool-switch a:hover,.beta-shell .tool-switch a:hover {text-decoration:underline;}
+  .analyzer-theme .tool-switch a:focus-visible,.beta-shell .tool-switch a:focus-visible {outline:3px solid #f4c572;outline-offset:3px;}
+  .analyzer-theme .tool-kicker,.beta-shell .tool-kicker {margin:0 0 6px;color:#9cddd4;letter-spacing:.1em;text-transform:uppercase;font-size:12px;font-weight:700;line-height:1.4;}
+  @media(max-width:720px){
+    body:has(.analyzer-theme,.beta-shell) .site-header-inner {flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:4px 0;gap:6px;}
+    body:has(.analyzer-theme,.beta-shell) .site-main .wrap {padding-top:12px;}
+  }
+}
+@media print {.tool-switch,.tool-kicker{display:none!important}}
+
+@media screen {
+ .beta-shell {max-width:1320px;margin:0 auto;padding:clamp(12px,1.8vw,24px);background:#f7f9fa;border:1px solid #d5dfe6;border-radius:16px;gap:14px;}
+ .beta-shell .tool-hero {background:#101e2c;border:1px solid #28465a;border-left:4px solid #e8ad50;border-radius:12px;padding:clamp(16px,2vw,28px);}
+ .beta-shell .tool-hero h1 {color:#f2f7fa;font-size:clamp(26px,3.8vw,42px);line-height:1.12;margin:0 0 8px;text-wrap:pretty;}
+ .beta-shell .tool-hero .lead {color:#d5e5ea;font-size:15px;line-height:1.55;}
+ .beta-shell .notice {max-width:none;background:#fff4e3;border-color:#d5a25c;color:#633507;padding:10px 12px;font-size:14px;line-height:1.5;}
+ .beta-shell .beta-card {padding:clamp(14px,1.5vw,22px);border:1px solid #ccd9e1;border-radius:12px;min-width:0;}
+ .beta-shell .beta-card[data-cse-beta-entry] {border-top:3px solid #9a5c14;}
+ .beta-shell .beta-card h2 {color:#172e42;font-size:22px;}
+ .beta-shell .beta-input-field input {min-height:46px;border-color:#8ca4b4;background:#fcfdfe;font-size:15px;}
+ .beta-shell .beta-input-field input:focus-visible,.beta-shell .beta-clear-btn:focus-visible,.beta-shell .beta-action-btn:focus-visible,.beta-shell summary:focus-visible {outline:3px solid #175dab;outline-offset:2px;}
+ .beta-shell .beta-action-btn {min-height:46px;background:#145f56;color:#fff;border-color:#145f56;}
+ .beta-shell .beta-action-btn[data-ready="true"]:hover {background:#104e47;}
+ .beta-shell .beta-action-btn[data-ready="false"],.beta-shell .beta-action-btn[data-ready="false"]:hover {background:#e8eef1;color:#425a65;border-color:#a8b9c3;}
+ .beta-shell .beta-clear-btn {min-height:46px;border-color:#8ca4b4;color:#174e67;}
+ .beta-shell .beta-real-pool[data-state="ready"],.beta-shell .beta-state[data-state="ready"] {background:#f0f8f6;border-color:#9bbfba;}
+ .beta-shell .beta-real-pool-list {padding:0;list-style:none;gap:12px;}
+ .beta-shell .beta-real-pool-ranked-item {border:1px solid #cddde0;border-left:3px solid #16766c;padding:14px;background:#fff;border-radius:9px;}
+ .beta-shell .beta-real-pool-ranked-header {font-size:16px;gap:8px;}
+ .beta-shell .beta-real-pool-score {border:1px solid #a6c8c0;background:#e5f4f1;color:#145f56;font-weight:650;}
+ .beta-shell .beta-real-pool-reasons {color:#354555;line-height:1.55;}
+ .beta-shell .beta-real-pool summary {min-height:32px;padding:4px 0;color:#174e67;}
+ .beta-shell .beta-real-pool summary:hover {text-decoration:underline;}
+ @media(min-width:900px){.beta-shell .beta-input-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}.beta-shell .beta-real-pool-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}}
+ @media(max-width:720px){.beta-shell{padding:10px;gap:10px;}.beta-shell .tool-hero{padding:14px;}.beta-shell .tool-hero .lead{font-size:14px;}.beta-shell .beta-card{padding:12px;}.beta-shell .beta-real-pool{padding:8px;}.beta-shell .beta-real-pool-ranked-item{padding:10px;}.beta-shell .beta-real-pool summary{min-height:44px;display:list-item;padding:9px 0;}}
+}
+@media screen {
+ body .beta-shell.beta-shell {margin-top:0;}
+ body .beta-shell .beta-card .beta-real-pool-list {padding:0;gap:12px;}
+ body .beta-shell .beta-real-pool .beta-real-pool-ranked-item {border:1px solid #cddde0;border-left:3px solid #9a5c14;padding:14px;border-radius:9px;}
+ body .beta-shell .beta-real-pool .beta-real-pool-score {border:1px solid #bdcbd5;background:#f0f4f6;color:#354555;}
+ body .beta-shell .beta-real-pool .beta-real-pool-reasons {line-height:1.55;}
+ @media(min-width:900px){
+  body .beta-shell .tool-hero {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;}
+  body .beta-shell .tool-hero .tool-kicker {grid-column:1;grid-row:1;}
+  body .beta-shell .tool-hero h1 {grid-column:1;grid-row:2;}
+  body .beta-shell .tool-hero .lead {grid-column:1;grid-row:3;}
+  body .beta-shell .tool-hero .tool-switch {grid-column:2;grid-row:1/4;margin:0;}
+ }
+ @media(max-width:720px){body .beta-shell .beta-real-pool .beta-real-pool-ranked-item {padding:10px;}}
+}
 </style>

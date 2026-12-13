@@ -1,0 +1,7 @@
+MTGSynergy — asset-specific licensing notice
+assets/f07/mtg-connections.webp SHA-256 f336f5c67382c6a438aef315f664f65ca5e8d46b740cd08935fda2bd815a3a04
+Flattened conceptual illustration from the existing private Canva AI design OUL MTGSynergy Final Plate (DAHdm1pZka4, page PBY3N39BB6T6v32b), officially exported 2026-12-13 and optimized for this site. The original AI XMP and EXIF metadata are preserved exactly. Not actual game cards, Oracle text, or analysis results.
+The repository's Apache License 2.0 does not apply to this illustration. No additional license to this asset or underlying third-party content is granted. Use subject to applicable law, Canva AI Product Terms and applicable Content License Agreement.
+https://www.canva.com/policies/ai-product-terms/
+https://www.canva.com/policies/content-license-agreement/
+No distribution of original design or editable layers; no standalone stock license or claim of exclusive copyright. Other repository licensing and third-party notices remain unchanged.

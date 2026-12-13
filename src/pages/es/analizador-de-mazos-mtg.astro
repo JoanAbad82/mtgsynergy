@@ -20,6 +20,10 @@ import { gitShaFull } from "../../lib/buildMeta";
         Herramienta estructural para MTG Arena. Sin servidor, sin cuentas, 100% local.
       </p>
       <nav class="tool-switch" aria-label="Herramientas MTGSynergy"><a href="/es/analizador-de-mazos-mtg/" aria-current="page">Analizador</a><a href="/es/explorador-de-sinergias-mtg/">Explorador beta</a></nav>
+      <figure class="workspace-art">
+        <img src="/assets/f07/mtg-connections.webp" width="960" height="540" alt="" decoding="async" />
+        <figcaption>Ilustración conceptual · Canva IA</figcaption>
+      </figure>
     </section>
 
     <AnalyzerApp client:load buildSha={gitShaFull} />
@@ -2588,5 +2592,97 @@ import { gitShaFull } from "../../lib/buildMeta";
   body .analyzer-theme .analyzer .analyzer-input-panel {padding:12px;}
   body .analyzer-theme .analyzer .analyzer-input-panel .deck-textarea {min-height:176px;}
  }
+}
+</style>
+
+<style is:global>
+@media screen {
+ body .analyzer-theme .analyzer-hero.analyzer-hero,body .beta-shell .tool-hero.tool-hero {background:#101e2c;border-radius:16px;padding:24px;position:relative;overflow:hidden;}
+ .workspace-art {margin:0;min-width:0;}
+ .workspace-art img {display:block;width:100%;height:auto;border-radius:9px;border:1px solid #456477;}
+ .workspace-art figcaption {color:#d5e5ea;font-size:11px;line-height:1.4;margin-top:5px;text-align:right;}
+ body .analyzer-theme .analyzer-hero .tool-switch,body .beta-shell .tool-hero .tool-switch {align-self:start;margin-top:10px;}
+ body .analyzer-theme .analyzer-hero .tool-switch a,body .beta-shell .tool-hero .tool-switch a {min-height:44px;}
+ @media(min-width:1000px){
+  body .analyzer-theme .analyzer-hero.analyzer-hero,body .beta-shell .tool-hero.tool-hero {display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,27%);gap:5px 26px;align-items:center;}
+  body .analyzer-theme .analyzer-hero .tool-switch,body .beta-shell .tool-hero .tool-switch {grid-column:1;grid-row:4;}
+  body .analyzer-theme .analyzer-hero .workspace-art,body .beta-shell .tool-hero .workspace-art {grid-column:2;grid-row:1/5;align-self:center;}
+ }
+ @media(max-width:999px){.workspace-art{display:none!important;}}
+ @media(max-width:720px){
+  body .analyzer-theme .analyzer-hero.analyzer-hero,body .beta-shell .tool-hero.tool-hero {padding:14px;}
+ }
+}
+@media print {.workspace-art{display:none!important}}
+
+@media screen {
+ body .analyzer-theme.analyzer-theme {background:#e8eff2;border-color:#c3d3de;}
+ body .analyzer-theme .analyzer {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;}
+ body .analyzer-theme .analyzer > * {min-width:0;grid-column:1/-1;}
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] {display:block;padding:18px;border:1px solid #9aafbe;border-top:4px solid #9a5c14;background:#fff;border-radius:12px;}
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] h2 {font-size:20px;line-height:1.3;margin:0 0 12px;}
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] label {display:grid;gap:8px;}
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] textarea {min-height:132px;background:#f5f8fa;}
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] > p {margin:12px 0 0;line-height:1.55;}
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] [data-testid="semantic-comparison-result"] {background:#f6f1e8;padding:10px;border-radius:8px;margin-top:10px;overflow-wrap:anywhere;}
+ body .analyzer-theme .analyzer > .analyzer-input-panel {padding:18px;border:1px solid #9aafbe;border-top:4px solid #16766c;}
+ body .analyzer-theme .analyzer .analyzer-input-panel .badge {font-size:14px;font-weight:700;color:#145f56;border-color:#91beb4;background:#e8f4ef;border-radius:7px;}
+ body .analyzer-theme .analyzer .analyzer-input-panel .deck-textarea {background:#f5f8fa;min-height:200px;}
+ body .analyzer-theme .analyzer .analyzer-actions {display:flex;justify-content:flex-end;gap:8px;}
+ body .analyzer-theme .analyzer .analyzer-actions .analyzer-primary-action {min-width:160px;}
+ body .analyzer-theme .analyzer .quick-results-panel {border:1px solid #9aafbe;border-top:4px solid #16766c;padding:20px;}
+ body .analyzer-theme .analyzer .quick-results-panel h2 {font-size:25px;}
+ body .analyzer-theme .analyzer .quick-results-panel .quick-kpi-card {background:#fff;border:1px solid #aebfc8;border-top:4px solid #16766c;padding:18px;border-radius:10px;box-shadow:none;}
+ body .analyzer-theme .analyzer .quick-results-panel .quick-kpi-value:not(.quick-kpi-value-roles) {font-size:clamp(28px,3vw,42px);line-height:1.1;letter-spacing:-.03em;color:#145f56;}
+ body .analyzer-theme .analyzer .quick-results-panel .quick-results-diagnosis {background:#e8f4ef;color:#254d47;border-left:3px solid #16766c;padding:12px;border-radius:5px;}
+ body .analyzer-theme .analyzer .structural-panel,body .analyzer-theme .analyzer .role-graph-panel,body .analyzer-theme .analyzer .semantic-overlay-panel,body .analyzer-theme .analyzer .relations-panel {border-top:3px solid #456477;}
+ body .analyzer-theme .analyzer .structural-kpi-card,body .analyzer-theme .analyzer .semantic-summary-card {background:#f5f8fa;border-color:#b9cad3;}
+ @media(min-width:1000px){
+  body .analyzer-theme .analyzer {grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);}
+  body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] {grid-column:1;grid-row:1;align-self:stretch;}
+  body .analyzer-theme .analyzer > .analyzer-input-panel {grid-column:2;grid-row:1;align-self:stretch;}
+  body .analyzer-theme .analyzer .quick-results-panel .quick-kpi-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+ }
+ @media(max-width:999px){
+  body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] textarea {min-height:66px;}
+ }
+ @media(max-width:720px){
+  body .analyzer-theme .analyzer {gap:12px;}
+  body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"],body .analyzer-theme .analyzer > .analyzer-input-panel {padding:12px;}
+  body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] h2 {font-size:17px;margin-bottom:6px;}
+  body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] label {gap:4px;}
+  body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] textarea {min-height:58px;}
+  body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] > p {margin-top:7px;}
+  body .analyzer-theme .analyzer .analyzer-input-panel .deck-textarea {min-height:176px;}
+  body .analyzer-theme .analyzer .analyzer-actions .analyzer-primary-action {width:100%;min-width:0;}
+  body .analyzer-theme .analyzer .quick-results-panel {padding:12px;}
+  body .analyzer-theme .analyzer .quick-results-panel .quick-kpi-card {padding:14px;}
+ }
+}
+</style>
+
+<style is:global>
+@media screen and (min-width:1000px){
+ body .analyzer-theme .analyzer-hero.analyzer-hero,body .beta-shell .tool-hero.tool-hero {grid-template-columns:minmax(0,1fr) 224px;gap:3px 20px;padding:16px 20px;}
+ body .analyzer-theme .analyzer-hero.analyzer-hero h1,body .beta-shell .tool-hero.tool-hero h1 {font-size:clamp(28px,3vw,38px);margin-bottom:4px;}
+ body .analyzer-theme .analyzer-hero .tool-switch,body .beta-shell .tool-hero .tool-switch {margin-top:5px;}
+}
+@media screen and (max-width:720px){
+ body .analyzer-theme .analyzer-hero.analyzer-hero,body .beta-shell .tool-hero.tool-hero {padding:12px;}
+ body .analyzer-theme .analyzer-hero .tool-switch,body .beta-shell .tool-hero .tool-switch {margin-top:6px;}
+}
+
+@media screen and (min-width:1000px){
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] {align-self:start;}
+}
+@media screen and (min-width:721px) and (max-width:999px){
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:6px 20px;padding:12px 16px;}
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] h2 {margin:0;font-size:18px;}
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] > p {margin:0;}
+}
+@media screen and (max-width:720px){
+ body .analyzer-theme .analyzer {gap:8px;}
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] {padding:9px;}
+ body .analyzer-theme .analyzer > section[aria-label="Semantic deck comparison"] > p {margin-top:5px;}
 }
 </style>

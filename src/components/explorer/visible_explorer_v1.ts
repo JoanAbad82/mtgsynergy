@@ -43,7 +43,7 @@ export async function runVisibleExplorer(names: readonly [string] | readonly [st
   }));
   const retrieval = await retrieveBoundedDeckContextCandidates({
     anchors, presentCards: anchors.map(c=>({nameNorm:c.nameNorm, oracleId:c.oracleId})),
-    directionalRecovery: "c07",
+    directionalRecovery: "v2-01",
   });
   const messages = retrieval.degradations.map(d=>d.message);
   if (retrieval.candidates.length > EVALUATED_LIMIT) throw Error("Explorer candidate bound exceeded");

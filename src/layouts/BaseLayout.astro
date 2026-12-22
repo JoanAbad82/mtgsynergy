@@ -1,5 +1,5 @@
 ---
-const { title, description, lang = "es" } = Astro.props;
+const { title, description, lang = "es", indexable = true } = Astro.props;
 import "../styles/global.css";
 import { AMAZON_ASSOC_TAG } from "../config/affiliate";
 
@@ -12,7 +12,26 @@ if (!path) {
   path = "/";
 }
 if (!path.endsWith("/")) path += "/";
-const canonical = new URL(path, site).toString();
+// The root is a permanent redirect to the Spanish landing page on Pages.
+const canonical = new URL(path === "/" ? "/es/" : path, site).toString();
+const author = { "@type": "Person", name: "Joan Abad", url: "https://github.com/JoanAbad82" };
+const publisher = { "@type": "Organization", name: "Open Utility Lab", url: "https://openutilitylab.com/" };
+const siteUrl = new URL("/es/", site).toString();
+const imageUrl = new URL("/assets/f07/mtg-connections.webp", site).toString();
+const imageAlt = "Ilustración conceptual de cartas conectadas por relaciones; no representa resultados reales.";
+const tool = path === "/es/analizador-de-mazos-mtg/" || path === "/es/explorador-de-sinergias-mtg/";
+const structuredData = path === "/" || path === "/es/" ? {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "MTGSynergy", url: siteUrl, description, inLanguage: lang, author, publisher,
+} : tool ? {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: title, url: canonical, description, inLanguage: lang, author, publisher,
+  applicationCategory: "UtilitiesApplication", operatingSystem: "Web browser",
+  browserRequirements: "JavaScript", isAccessibleForFree: true,
+  isPartOf: { "@type": "WebSite", name: "MTGSynergy", url: siteUrl },
+} : null;
 const isHome = path === "/es/" || path === "/";
 const isAnalyzer = path.startsWith("/es/analizador-de-mazos-mtg/");
 ---
@@ -23,7 +42,32 @@ const isAnalyzer = path.startsWith("/es/analizador-de-mazos-mtg/");
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    <link rel="canonical" href={canonical} />
+    {indexable ? (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta name="author" content="Joan Abad · Open Utility Lab" />
+        <meta name="robots" content="index, follow" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="MTGSynergy" />
+        <meta property="og:locale" content="es_ES" />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:title" content={title} />
+        {description && <meta property="og:description" content={description} />}
+        <meta property="og:image" content={imageUrl} />
+        <meta property="og:image:type" content="image/webp" />
+        <meta property="og:image:width" content="960" />
+        <meta property="og:image:height" content="540" />
+        <meta property="og:image:alt" content={imageAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        {description && <meta name="twitter:description" content={description} />}
+        <meta name="twitter:image" content={imageUrl} />
+        <meta name="twitter:image:alt" content={imageAlt} />
+        {structuredData && (
+          <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
+        )}
+      </>
+    ) : <meta name="robots" content="noindex, follow" />}
     <slot name="head" />
   </head>
   <body>

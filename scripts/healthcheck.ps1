@@ -1,7 +1,7 @@
 param(
   [string]$BaseUrl = "https://mtgsynergy.com",
   [string]$PostPath = "/es/analizador-de-mazos-mtg/",
-  [string]$MustContain = "Analizador de mazos MTG — Structural",
+  [string]$MustContain = "<title>Analizador de mazos MTG Arena — MTGSynergy</title>",
   [int]$TimeoutSec = 20
 )
 

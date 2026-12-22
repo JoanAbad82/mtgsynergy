@@ -33,6 +33,7 @@ import {
 import { rankDirectionalRecoveryC04 } from "./directional_recovery_c04";
 import { rankAdaptiveEtbRecovery } from "./adaptive_etb_recovery_e13";
 import { rankBlinkRecovery } from "./blink_recovery_v1";
+import { rankSacrificeRecoveryV2 } from "./sacrifice_recovery_v2";
 
 // Evaluate the entire verified local index; top-K remains bounded downstream.
 const PRE_RANKING_ELIGIBLE_WINDOW = Number.MAX_SAFE_INTEGER;
@@ -177,12 +178,12 @@ export async function retrieveBoundedDeckContextCandidates(input: {
   baseUrl?: string;
   format?: DeckLegalFormat;
   now?: Date;
-  directionalRecovery?: "c04" | "c03" | "c07";
+  directionalRecovery?: "c04" | "c03" | "c07" | "v2-01";
 }): Promise<DeckContextRetrievalResult> {
   const isEligible = input.format === undefined
     ? undefined
     : await getFormatLegalPredicate(input.format, { now: input.now });
-  const domainEligible = input.directionalRecovery === "c04" || input.directionalRecovery === "c03" || input.directionalRecovery === "c07" ? await getCandidateDomainPredicateC04() : undefined;
+  const domainEligible = input.directionalRecovery === "c04" || input.directionalRecovery === "c03" || input.directionalRecovery === "c07" || input.directionalRecovery === "v2-01" ? await getCandidateDomainPredicateC04() : undefined;
   const rankE13: typeof rankDirectionalRecoveryC04 = (requests, records) => rankAdaptiveEtbRecovery(requests, records, { reserve: 8, priority: "simple" });
   const hasEligibility = Boolean(isEligible || domainEligible);
   const eligibleRecord = (record: CardRecordMin) => (!isEligible || isEligible(record.name)) && (!domainEligible || domainEligible(record));
@@ -221,7 +222,7 @@ export async function retrieveBoundedDeckContextCandidates(input: {
   const getSharedTopKRecords = async (): Promise<ReadonlyMap<string, readonly CardRecordMin[]>> => {
     if (!sharedTopKPromise) {
       sharedTopKPromise = getSharedPreparedCorpus().then((corpus) => {
-        const rank = domainEligible ? (input.directionalRecovery === "c07" ? rankBlinkRecovery : input.directionalRecovery === "c03" ? rankE13 : rankDirectionalRecoveryC04) : rankPreparedDeckContextCandidateRecordsForSeedsTopK;
+        const rank = domainEligible ? (input.directionalRecovery === "v2-01" ? rankSacrificeRecoveryV2 : input.directionalRecovery === "c07" ? rankBlinkRecovery : input.directionalRecovery === "c03" ? rankE13 : rankDirectionalRecoveryC04) : rankPreparedDeckContextCandidateRecordsForSeedsTopK;
         const ranked = rank(
           anchorEntries.map((entry) => ({
             key: entry.key,
@@ -279,7 +280,7 @@ export async function retrieveBoundedDeckContextCandidates(input: {
       const acceptsAdapterFilter = (prepared: PreparedDeckContextCandidateRecord): boolean =>
         eligibleRecord(prepared.record) && (!adapterFilter || adapterFilter(prepared.record));
       const preparedRecords = corpus.records.filter(acceptsAdapterFilter);
-      const rank = domainEligible ? (input.directionalRecovery === "c07" ? rankBlinkRecovery : input.directionalRecovery === "c03" ? rankE13 : rankDirectionalRecoveryC04) : rankPreparedDeckContextCandidateRecordsForSeedsTopK;
+      const rank = domainEligible ? (input.directionalRecovery === "v2-01" ? rankSacrificeRecoveryV2 : input.directionalRecovery === "c07" ? rankBlinkRecovery : input.directionalRecovery === "c03" ? rankE13 : rankDirectionalRecoveryC04) : rankPreparedDeckContextCandidateRecordsForSeedsTopK;
       return rank(
         [{
           key: activeRankingKey,

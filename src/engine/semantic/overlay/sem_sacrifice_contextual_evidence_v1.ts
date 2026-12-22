@@ -92,8 +92,8 @@ function match(s:Evidence,d:Evidence):boolean{
   return false;
  }));
 }
-export function classifyContextual(from:ContextCard,to:ContextCard,variant:string,s01:EvidenceState){
- const a=cardEvidence(from),b=cardEvidence(to),receivers=b.evidence.filter(x=>x.role==="receiver"),sources=a.evidence.filter(x=>x.role!=="receiver");
+export function classifyPreparedContextual(a:Context,b:Context,variant:string,s01:EvidenceState){
+ const receivers=b.evidence.filter(x=>x.role==="receiver"),sources=a.evidence.filter(x=>x.role!=="receiver");
  let state:EvidenceState="unknown",why="unsupported or missing evidence";
  if(a.valid&&b.valid){
   if(!receivers.length&&!b.uncertain){state="incompatible";why="no genuine external receiver";}
@@ -107,4 +107,9 @@ export function classifyContextual(from:ContextCard,to:ContextCard,variant:strin
   state="compatible";why="S01 compatible fallback, no contextual contradiction";
  }
  return {state,keep:state==="compatible",why,source:sources,receiver:receivers};
+}
+
+export function prepareContextualSacrificeEvidence(card:ContextCard):Context { return cardEvidence(card); }
+export function classifyContextual(from:ContextCard,to:ContextCard,variant:string,s01:EvidenceState){
+ return classifyPreparedContextual(cardEvidence(from),cardEvidence(to),variant,s01);
 }

@@ -32,5 +32,13 @@
   "optionalDependencies": {
     "@emnapi/core": "1.11.3",
     "@emnapi/runtime": "1.11.3"
+  },
+  "overrides": {
+    "vite-prerender-plugin@0.5.14": {
+      "node-html-parser": "9.0.23"
+    },
+    "svgo@4.1.0": {
+      "css-select": "7.0.0"
+    }
   }
 }
